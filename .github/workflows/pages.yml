@@ -1,4 +1,5 @@
 # Builds the game and publishes it on GitHub Pages. Needs Settings > Pages > Source: GitHub Actions.
+# An empty commit does not start this, because of paths-ignore. To publish again: Actions > pages > Run workflow.
 name: pages
 on:
   push:
