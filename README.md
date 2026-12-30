@@ -29,7 +29,7 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 | W A S D, mouse | walk and look, drive, or steer a boat (S is astern) |
 | Shift / Space / C | run / jump (handbrake in the car) / crouch |
 | F | take out the fishing rod: hold the left mouse button to cast, reel in with it, right button to strike and to keep the rod up |
-| K | put on or take off skis where there is snow: W pushes or tucks, A and D turn, S brakes, Space jumps, E boards a lift, R restarts the slalom or goes back above the jumps. In the air W is a front flip and S a back flip; let go to land |
+| K | put on or take off skis where there is snow: W pushes or tucks, A and D turn, S brakes, Space jumps, E boards a lift, R restarts the slalom or goes back above the jumps. In the air W is a front flip and S a back flip; let go to land. A and D spin; ski up a small ramp to slide a rail, and turn sideways on it with A or D |
 | E | get into any parked car or moored boat, get out again, climb out of the water, or ride the gondola lift |
 | Free camera (switched on in F2) | W A S D and mouse, Space up, left Ctrl down, Shift faster the longer it is held |
 | L | headlights, or navigation lights on a boat |
@@ -57,7 +57,7 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 | `tools/shot.mjs`, `compare.py`, `iterate.sh` | automated photo comparison |
 | `tools/zfight.mjs` | finds flickering surfaces (z-fighting) from 72 cameras; `--control` plants a fault to prove it works, `--ground` checks paint and kerbs against the coarse far terrain; `--cx -5400 --cn -1800` scans the ski resort |
 | `tools/geo/pixel.py` | looks up where a pixel in a road photo is on the map |
-| `tools/test.mjs` | behaviour tests: `life` (traffic and people), `fish` (`--part 0/3`), `ski` (`--part 0/4`), `lifts`, `look` (same picture after changing quality), `walk`, `drive`, `cars` (parked cars, developer tools, all types, seam, lift; `--part 0/4` to split), `ui`, `extras`, `bridges` (every bridge, both ways), `walls` (every wall of every building, `--part 0/4` to split), `places` (stadium, no stream on a road), `boats` (every boat type, out of the marina, swimming), `roads` (all of Dalevegen and Fursetvegen by car, both ways, `--part 0/4` to split) |
+| `tools/test.mjs` | behaviour tests: `life` (traffic and people), `fish` (`--part 0/3`), `ski` (`--part 0/5`), `lifts`, `look` (same picture after changing quality), `walk`, `drive`, `cars` (parked cars, developer tools, all types, seam, lift; `--part 0/4` to split), `ui`, `extras`, `bridges` (every bridge, both ways), `walls` (every wall of every building, `--part 0/4` to split), `places` (stadium, no stream on a road), `boats` (every boat type, out of the marina, swimming), `roads` (all of Dalevegen and Fursetvegen by car, both ways, `--part 0/4` to split) |
 | `data` | downloads and intermediate results, not needed to run the game |
 | `docs` | accuracy report, development log, known inaccuracies, sources and licences |
 

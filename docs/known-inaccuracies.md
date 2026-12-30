@@ -30,7 +30,7 @@
 | Quay with the stone chair | outline, level, place of chair, boxes and tables; plan of the floating dock | the side of the chair that faces away from the road, height of the dock, everything under water |
 | Spar Svingen | outline, height, and the sides seen from the road | the back, and the inside of the shop |
 | Fishing | rivers, lakes and depth near the shore as in the rows above | which fish live where, their weights, months and bite rates (typical Norwegian figures, not a survey of Stranda) |
-| Skiing | runs, lifts and terrain | friction, turning and air drag (typical figures), the slalom course, the three big jumps |
+| Skiing | runs, lifts and terrain | friction, turning and air drag (typical figures), the slalom course, the three big jumps, the rails |
 | Traffic and people | roads, speed limits where the data has them | everything else |
 | Leaves | – | broad-leaved trees are bare from about November to April |
 | Sun | computed from date, time and position | cloud shapes |
@@ -75,6 +75,6 @@
 - **The twelve car types** are generic designs, not real models, and all interiors are alike. The mirrors show no picture.
 - **Traffic and people** are invented: how many, who they are, where they go. People do not enter buildings, cars do not park, and there are no animals. Drivers do not use indicators.
 - **Fishing** is a game. Real rules (licences, seasons, protected salmon) are not modelled, and nothing says that these species are caught at these exact spots.
-- **The jumps** beside Fursetheisa are made up. The resort's website lists a terrain park, but no source at hand says where it lies or what is in it. The slope under them is measured. A few saplings are left out there.
+- **The jumps and rails** beside Fursetheisa are made up. The resort's website lists a terrain park, but no source at hand says where it lies or what is in it. The slope under them is measured. A few saplings are left out there.
 - **Skiing** works anywhere above the snow line, but snow has no depth, so there is no loose snow to sink into.
 - **Hardware:** tested on one computer only (RTX 5070 Ti). Other graphics cards and browsers other than Chromium are untested.
