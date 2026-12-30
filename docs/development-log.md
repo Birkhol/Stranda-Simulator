@@ -79,3 +79,6 @@ All dates 29 December 2026 (one long session).
 73. **Free camera.** Shift starts at the old speed and grows to about three times that.
 74. **Memory.** Shapes that never change are dropped from main memory once the graphics card has them (about 250 MB). Old shadow maps are released when the quality is changed, and an error in the first frame after such a change is fixed.
 75. **Iteration 20.** Scored and inspected by eye; all test suites passed.
+76. **People, second version.** Sculpted heads with eyelids, nose, lips and ears, frayed hairlines, beards, glasses, hands with fingers, and five kinds of clothing with folds, quilting, knitting, zips, hoods and laces. Fourteen looks instead of seven, each person with their own face shape. They look at the player, at the one they walk with, or at a phone while they wait. Three levels of detail; 44 people cost about 0.1 ms per frame in the centre.
+77. **Flips.** W turns forwards and S backwards in the air. A key held since before the take-off does not count, so that a tuck does not become a somersault. Landing more than about 60 degrees off means a fall.
+78. **Big jumps** with tables of 10, 16 and 22 m beside Fursetheisa. The sizes were found by simulating the same physics on the measured slope; tests ride all three, rolling and in a tuck.

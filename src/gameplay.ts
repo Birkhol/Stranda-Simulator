@@ -51,6 +51,7 @@ export class Play implements System {
   private get free() { return !this.driving && !this.boating && !this.ride && !this.g.freeCam && !this.player.swim && !this.ski.on; }
   /** Shortcuts from the menu. Without snow on the mountain the date moves to February. */
   goSki() { if (this.fishing.on) this.fishing.toggle(); if (snowAt(-4983, 900, -146) < 0.8 || snowAt(-5288, 460, 1768) < 0.8) this.setEnv({ month: 2, day: 10, hour: 12 }); this.toLocal(-4975, -168, 200); this.ski.start(this.player.feet, headingToYaw(200)); }
+  goPark() { if (this.fishing.on) this.fishing.toggle(); const p = this.ski.park.start(); if (snowAt(p.x, p.y, p.z) < 0.9 || snowAt(p.x + 280, p.y - 80, p.z - 110) < 0.9) this.setEnv({ month: 2, day: 10, hour: 12 }); this.toLocal(p.x, p.z, this.ski.park.heading); this.ski.toPark(); }
   goFish() { if (this.ski.on) { this.ride = null; this.ski.stop(); } this.toLocal(-179, 25, 0); const f = this.player.feet; let b = 0, d = 0; for (let k = 0; k < 24; k++) { const a = k * 0.2618; let n = 0; for (let r = 2; r < 16; r += 2) { const w = this.waters.at(f.x - Math.sin(a) * r, f.z - Math.cos(a) * r); if (w) n += w.d; } if (n > d) { d = n; b = a; } } this.player.yaw = b; this.player.pitch = -0.1; if (!this.fishing.on) this.fishing.toggle(); }
   /** Sit down in a lift cabin, or step out while it creeps through a station. */
   board(r: Ride) { this.ride = r; if (this.ski.on) { const q = this.lifts.seat(r, this.rp); this.player.yaw = q.yaw; this.player.pitch = -0.1; } this.player.setActive(false); this.sound.door(); }
