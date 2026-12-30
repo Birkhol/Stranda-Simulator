@@ -1,0 +1,38 @@
+# dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# raw map data and intermediate results, about 20 GB: downloaded and rebuilt by tools/geo, not needed to run the game
+/data/
+
+# comparison pictures of every iteration; the reference photos and the latest side-by-side sheets are kept
+/validation/shots/
+/validation/iter*/*
+!/validation/iter19/
+!/validation/iter19/compare_*.jpg
+
+# test output
+/test-results/
+/playwright-report/
+
+# secrets and personal settings
+.env
+.env.*
+!.env.example
+.claude/*
+!.claude/launch.json
+
+# logs, editors, system files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

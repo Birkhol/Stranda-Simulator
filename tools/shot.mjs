@@ -1,0 +1,15 @@
+// Automated in-game screenshots. usage: node tools/shot.mjs views.json outDir [--w 1600 --h 900 --preset high]
+import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path';
+const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; }, views = JSON.parse(fs.readFileSync(a[0], 'utf8')), out = a[1], W = +opt('w', 1600), H = +opt('h', 900);
+fs.mkdirSync(out, { recursive: true }); const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
+const b = await chromium.launch({ channel: 'chromium-headless-shell', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
+const p = await b.newPage({ viewport: { width: W, height: H } }); const errs = new Set(); p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /THREE|shader|GL/i.test(m.text()))) errs.add(m.text().slice(0, 1500)); }); p.on('pageerror', (e) => errs.add('PAGE ' + String(e.stack ?? e).slice(0, 900)));
+await p.goto(`${opt('url', 'http://localhost:5180')}/?shot&preset=${opt('preset', 'high')}`); 
+try { await p.waitForFunction(() => window.game?.ready || window.gameError, null, { timeout: 60000 }); } catch { console.log('TIMEOUT', await p.evaluate(() => document.querySelector('#load small')?.textContent)); }
+console.log('ready', T(), await p.evaluate(() => { const g = window.game.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return e && g.getParameter(e.UNMASKED_RENDERER_WEBGL); }), await p.evaluate(() => window.gameError ?? ''));
+for (const v of views) {
+  const info = await p.evaluate(async (v) => { const g = window.game; g.freeCam = !v.keep; g.fixedSize = [innerWidth, innerHeight]; g.canvas.style.visibility = 'visible'; const S = g.settings ?? {}; if (v.set) g.setEnv(v.set); if (v.js) new Function('g', v.js)(g); g.cam.fov = v.fov ?? 60; g.resize(); if (v.keep) ; else if (v.lat) g.place(v.lat, v.lon, v.heading, v.pitch ?? 0, v.eye ?? 1.7); else g.placeLocal(v.x, v.z, v.heading, v.pitch ?? 0, v.eye ?? 1.7); if (v.roll) { g.cam.rotation.z = v.roll * Math.PI / 180; } if (v.y !== undefined) g.cam.position.y = v.y; document.getElementById('ui').style.display = v.ui ? '' : 'none';
+    const fr = (n) => new Promise((r) => { const f = g.frame + n, k = () => (g.frame >= f ? r() : requestAnimationFrame(k)); k(); }); await fr(3); g.veg.update(g.cam.position, true); for (let i = 0; i < 60 && g.terrain.streaming; i++) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 120)); await fr(4); const t = performance.now(), f0 = g.frame; await new Promise((r) => setTimeout(r, 400)); const i = g.r.info.render; return `${((g.frame - f0) / (performance.now() - t) * 1000).toFixed(0)} fps, ${i.calls} calls, ${(i.triangles / 1e6).toFixed(2)}M tris, exp ${g.env.exposure.toFixed(2)}`; }, v);
+  await p.screenshot({ path: path.join(out, v.name + '.png') }); console.log(v.name, info, T());
+}
+if (errs.size) console.log('ERRORS\n' + [...errs].filter((e) => !/texture units|X3595/.test(e)).slice(0, 8).join('\n---\n')); await b.close();

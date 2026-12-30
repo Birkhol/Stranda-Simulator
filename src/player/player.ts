@@ -1,0 +1,29 @@
+import RAPIER from '@dimforge/rapier3d-compat';
+import * as THREE from 'three';
+import { Physics } from '../physics/physics'; import { Input } from './input'; import { settings } from '../core/settings';
+const R = 0.27, STAND = 1.78, CROUCH = 1.15, EYE = 0.1;      // capsule sizes; eye sits 10 cm below the crown (1.68 m)
+/** Grounded first-person walker: 1.4 m/s walk, 5.6 m/s sprint, inertia from acceleration limits. */
+export class Player {
+  body: RAPIER.RigidBody; col: RAPIER.Collider; cc: RAPIER.KinematicCharacterController; yaw = 0; pitch = 0; vel = new THREE.Vector3(); grounded = false; h = STAND; active = true; /** Afloat: shoulders under, head out. */ swim = false; dist = 0; stepped = false; speed = 0; private prev = new THREE.Vector3(); private cur = new THREE.Vector3(); private bob = 0; private land = 0; private jumpQ = 0; private eyeY = STAND - EYE;
+  constructor(private ph: Physics, private inp: Input) {
+    const w = ph.world; this.body = w.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()); this.col = w.createCollider(RAPIER.ColliderDesc.capsule(STAND / 2 - R, R).setFriction(0), this.body); this.cc = w.createCharacterController(0.02); this.cc.enableAutostep(0.34, 0.18, false); this.cc.enableSnapToGround(0.35); this.cc.setMaxSlopeClimbAngle((50 * Math.PI) / 180); this.cc.setMinSlopeSlideAngle((56 * Math.PI) / 180); this.cc.setApplyImpulsesToDynamicBodies(true); this.cc.setCharacterMass(78); ph.before.push((dt) => this.fixed(dt));
+  }
+  teleport(x: number, y: number, z: number, yaw?: number) { const p = { x, y: y + this.h / 2 + 0.03, z }; this.body.setTranslation(p, true); this.body.setNextKinematicTranslation(p); this.prev.set(p.x, p.y, p.z); this.cur.copy(this.prev); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; }
+  get feet() { return new THREE.Vector3(this.cur.x, this.cur.y - this.h / 2, this.cur.z); }
+  look(k = 1) { const s = 0.0019 * settings.sens * k; this.yaw -= this.inp.mx * s; this.pitch = THREE.MathUtils.clamp(this.pitch - this.inp.my * s, -1.5, 1.5); if (this.inp.pressed('Space')) this.jumpQ = 0.12; }
+  setActive(on: boolean) { this.active = on; this.col.setEnabled(on); }
+  private fixed(dt: number) {
+    if (!this.active) return; const i = this.inp, cr = i.down('KeyC', 'ControlLeft'), th = cr ? CROUCH : STAND; if (th !== this.h) { const up = th > this.h, t = this.body.translation(); if (!up || !this.ph.world.castRay(new RAPIER.Ray({ x: t.x, y: t.y + this.h / 2, z: t.z }, { x: 0, y: 1, z: 0 }), STAND - CROUCH + 0.05, true, undefined, undefined, this.col)) { const d = (th - this.h) / 2; this.h = th; this.col.setHalfHeight(th / 2 - R); const n = { x: t.x, y: t.y + d, z: t.z }; this.body.setTranslation(n, true); this.cur.y += d; this.prev.y += d; } }
+    const f = i.axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']), s = i.axis(['KeyA', 'ArrowLeft'], ['KeyD', 'ArrowRight']), run = i.down('ShiftLeft') && f > 0 && !cr, sp = (this.swim ? (run ? 1.5 : 0.9) : cr ? 0.8 : run ? 5.6 : 1.4) * (this.swim ? 1 : 1 - 0.55 * THREE.MathUtils.clamp((this.h / 2 - this.cur.y) / 1.1, 0, 1)) * (f < 0 ? 0.8 : 1), l = Math.hypot(f, s) || 1, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), tx = ((-sn * f + cs * s) / l) * sp, tz = ((-cs * f - sn * s) / l) * sp, a = (this.grounded ? (f || s ? 9 : 13) : 1.6) * dt, dx = tx - this.vel.x, dz = tz - this.vel.z, d = Math.hypot(dx, dz), k = d > a ? a / d : 1;
+    this.vel.x += dx * k; this.vel.z += dz * k; this.jumpQ -= dt; if (this.grounded && this.jumpQ > 0) { this.vel.y = 3.05; this.jumpQ = 0; this.grounded = false; } else this.vel.y = this.grounded ? -0.05 : Math.max(this.vel.y - 9.81 * dt, -55); const fy = this.cur.y - this.h / 2; this.swim = fy < -1.12; if (this.swim) { const g = this.vel.y + 9.81 * dt; this.vel.y = g + ((-1.36 - fy) * 9 - g * 4.5) * dt; this.grounded = false; }
+    this.cc.computeColliderMovement(this.col, { x: this.vel.x * dt, y: this.vel.y * dt, z: this.vel.z * dt }); let m = this.cc.computedMovement(); const was = this.grounded, vy = this.vel.y; let gr = this.cc.computedGrounded(); const want = Math.hypot(this.vel.x, this.vel.z) * dt;
+    if (was && gr && want > 0.002 && Math.hypot(m.x, m.z) < want * 0.4) { this.cc.computeColliderMovement(this.col, { x: this.vel.x * dt, y: 0.004, z: this.vel.z * dt }); const q = this.cc.computedMovement(); if (Math.hypot(q.x, q.z) > want * 0.8) { m = { x: q.x, y: Math.min(q.y, 0), z: q.z }; gr = true; } } // a large flat collider now and then reports a wall where there is none: try once more without pressing down
+    this.grounded = this.vel.y <= 0 && gr && !this.swim; if (this.grounded && !was && vy < -2) this.land = Math.min(-vy * 0.018, 0.14);
+    const t = this.body.translation(), n = { x: t.x + m.x, y: t.y + m.y, z: t.z + m.z }; const hv = Math.hypot(m.x, m.z) / dt; if (hv < Math.hypot(this.vel.x, this.vel.z) * 0.6) { this.vel.x = m.x / dt; this.vel.z = m.z / dt; } if (this.vel.y > 0 && m.y < this.vel.y * dt * 0.3) this.vel.y = 0; this.speed = hv; this.body.setNextKinematicTranslation(n); this.prev.copy(this.cur); this.cur.set(n.x, n.y, n.z);
+    if (this.grounded) { const st = 0.42 + hv * 0.19, b = Math.floor(this.dist / st); this.dist += hv * dt; if (Math.floor(this.dist / st) !== b) this.stepped = true; this.bob += (hv / st) * Math.PI * dt; }
+  }
+  camera(cam: THREE.PerspectiveCamera, dt: number) {
+    this.eyeY += (this.h - EYE - this.eyeY) * Math.min(1, dt * 11); this.land *= Math.exp(-dt * 7); const p = this.prev.clone().lerp(this.cur, this.ph.alpha), k = settings.headBob * Math.min(this.speed / 1.4, 1.8), b = this.grounded ? k : 0;
+    cam.position.set(p.x, p.y - this.h / 2 + this.eyeY - this.land + Math.abs(Math.sin(this.bob)) * 0.022 * b, p.z); const s = Math.sin(this.bob) * 0.013 * b; cam.position.x += Math.cos(this.yaw) * s; cam.position.z -= Math.sin(this.yaw) * s; cam.rotation.set(this.pitch, this.yaw, -Math.sin(this.bob) * 0.0012 * b, 'YXZ');
+  }
+}

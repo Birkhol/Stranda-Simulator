@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+# large generated map files that change with every rebuild of the map
+*.bin filter=lfs diff=lfs merge=lfs -text
+# generated map data: no line-by-line diffs, not counted as source code
+public/world/** linguist-generated
+public/world/**/*.json -diff

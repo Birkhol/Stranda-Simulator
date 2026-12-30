@@ -1,0 +1,952 @@
+{
+ "iter1": {
+  "01_church": {
+   "dE": 17.3,
+   "dL": 10.6,
+   "ssim": 0.422,
+   "detail": 0.9
+  },
+  "02_main_street_west": {
+   "dE": 17.6,
+   "dL": -0.9,
+   "ssim": 0.288,
+   "detail": 0.47
+  },
+  "03_junction_fjord": {
+   "dE": 11.8,
+   "dL": -0.8,
+   "ssim": 0.506,
+   "detail": 0.58
+  },
+  "04_centre_shops": {
+   "dE": 10.8,
+   "dL": 1.5,
+   "ssim": 0.547,
+   "detail": 0.73
+  },
+  "05_waterfront": {
+   "dE": 16.1,
+   "dL": 11.9,
+   "ssim": 0.418,
+   "detail": 0.99
+  },
+  "06_retaining_wall": {
+   "dE": 15.3,
+   "dL": 3.3,
+   "ssim": 0.425,
+   "detail": 0.97
+  },
+  "07_upper_village": {
+   "dE": 13.0,
+   "dL": 1.9,
+   "ssim": 0.496,
+   "detail": 0.59
+  },
+  "08_south_road": {
+   "dE": 15.1,
+   "dL": 5.6,
+   "ssim": 0.432,
+   "detail": 0.68
+  }
+ },
+ "iter2": {
+  "01_church": {
+   "dE": 14.9,
+   "dL": 7.0,
+   "ssim": 0.48,
+   "detail": 0.89
+  },
+  "02_main_street_west": {
+   "dE": 16.8,
+   "dL": -3.1,
+   "ssim": 0.308,
+   "detail": 0.63
+  },
+  "03_junction_fjord": {
+   "dE": 11.2,
+   "dL": -0.9,
+   "ssim": 0.522,
+   "detail": 0.64
+  },
+  "04_centre_shops": {
+   "dE": 11.1,
+   "dL": 0.8,
+   "ssim": 0.532,
+   "detail": 0.76
+  },
+  "05_waterfront": {
+   "dE": 12.2,
+   "dL": 7.8,
+   "ssim": 0.465,
+   "detail": 0.8
+  },
+  "06_retaining_wall": {
+   "dE": 16.2,
+   "dL": 5.6,
+   "ssim": 0.375,
+   "detail": 1.05
+  },
+  "07_upper_village": {
+   "dE": 11.5,
+   "dL": 1.7,
+   "ssim": 0.501,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 14.3,
+   "dL": 9.4,
+   "ssim": 0.466,
+   "detail": 0.69
+  }
+ },
+ "iter3": {
+  "01_church": {
+   "dE": 15.1,
+   "dL": 6.5,
+   "ssim": 0.45,
+   "detail": 0.92
+  },
+  "02_main_street_west": {
+   "dE": 18.6,
+   "dL": 1.1,
+   "ssim": 0.294,
+   "detail": 0.68
+  },
+  "03_junction_fjord": {
+   "dE": 10.8,
+   "dL": -2.2,
+   "ssim": 0.508,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 11.0,
+   "dL": -0.3,
+   "ssim": 0.491,
+   "detail": 0.81
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 6.3,
+   "ssim": 0.435,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 17.2,
+   "dL": 6.2,
+   "ssim": 0.366,
+   "detail": 1.06
+  },
+  "07_upper_village": {
+   "dE": 11.3,
+   "dL": 1.8,
+   "ssim": 0.501,
+   "detail": 0.71
+  },
+  "08_south_road": {
+   "dE": 13.5,
+   "dL": 7.6,
+   "ssim": 0.452,
+   "detail": 0.72
+  }
+ },
+ "iter4": {
+  "01_church": {
+   "dE": 16.5,
+   "dL": 2.0,
+   "ssim": 0.401,
+   "detail": 0.95
+  },
+  "02_main_street_west": {
+   "dE": 17.9,
+   "dL": -4.2,
+   "ssim": 0.283,
+   "detail": 0.75
+  },
+  "03_junction_fjord": {
+   "dE": 10.6,
+   "dL": -3.0,
+   "ssim": 0.488,
+   "detail": 0.6
+  },
+  "04_centre_shops": {
+   "dE": 13.9,
+   "dL": -3.8,
+   "ssim": 0.444,
+   "detail": 0.93
+  },
+  "05_waterfront": {
+   "dE": 12.2,
+   "dL": 4.3,
+   "ssim": 0.415,
+   "detail": 0.84
+  },
+  "06_retaining_wall": {
+   "dE": 10.4,
+   "dL": -1.9,
+   "ssim": 0.445,
+   "detail": 0.97
+  },
+  "07_upper_village": {
+   "dE": 11.3,
+   "dL": 1.0,
+   "ssim": 0.487,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 14.0,
+   "dL": 6.6,
+   "ssim": 0.427,
+   "detail": 0.73
+  }
+ },
+ "iter5": {
+  "01_church": {
+   "dE": 14.5,
+   "dL": 6.8,
+   "ssim": 0.457,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 19.2,
+   "dL": -3.1,
+   "ssim": 0.274,
+   "detail": 0.77
+  },
+  "03_junction_fjord": {
+   "dE": 10.8,
+   "dL": -1.6,
+   "ssim": 0.518,
+   "detail": 0.59
+  },
+  "04_centre_shops": {
+   "dE": 12.2,
+   "dL": -1.6,
+   "ssim": 0.491,
+   "detail": 0.95
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.84
+  },
+  "06_retaining_wall": {
+   "dE": 10.9,
+   "dL": 0.0,
+   "ssim": 0.445,
+   "detail": 0.93
+  },
+  "07_upper_village": {
+   "dE": 10.8,
+   "dL": 2.6,
+   "ssim": 0.507,
+   "detail": 0.65
+  },
+  "08_south_road": {
+   "dE": 13.4,
+   "dL": 7.9,
+   "ssim": 0.461,
+   "detail": 0.71
+  }
+ },
+ "iter6": {
+  "01_church": {
+   "dE": 15.8,
+   "dL": 8.7,
+   "ssim": 0.462,
+   "detail": 0.92
+  },
+  "02_main_street_west": {
+   "dE": 17.0,
+   "dL": 0.3,
+   "ssim": 0.315,
+   "detail": 0.69
+  },
+  "03_junction_fjord": {
+   "dE": 11.3,
+   "dL": -2.2,
+   "ssim": 0.512,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 10.3,
+   "dL": 0.5,
+   "ssim": 0.506,
+   "detail": 0.8
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.84
+  },
+  "06_retaining_wall": {
+   "dE": 12.6,
+   "dL": 2.3,
+   "ssim": 0.413,
+   "detail": 0.85
+  },
+  "07_upper_village": {
+   "dE": 11.7,
+   "dL": 3.3,
+   "ssim": 0.502,
+   "detail": 0.64
+  },
+  "08_south_road": {
+   "dE": 13.6,
+   "dL": 8.0,
+   "ssim": 0.462,
+   "detail": 0.69
+  }
+ },
+ "iter7": {
+  "01_church": {
+   "dE": 14.8,
+   "dL": 7.3,
+   "ssim": 0.464,
+   "detail": 0.92
+  },
+  "02_main_street_west": {
+   "dE": 19.9,
+   "dL": -0.8,
+   "ssim": 0.294,
+   "detail": 0.64
+  },
+  "03_junction_fjord": {
+   "dE": 10.7,
+   "dL": -2.7,
+   "ssim": 0.523,
+   "detail": 0.59
+  },
+  "04_centre_shops": {
+   "dE": 10.5,
+   "dL": 0.4,
+   "ssim": 0.504,
+   "detail": 0.82
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.84
+  },
+  "06_retaining_wall": {
+   "dE": 12.4,
+   "dL": 2.1,
+   "ssim": 0.414,
+   "detail": 0.84
+  },
+  "07_upper_village": {
+   "dE": 10.9,
+   "dL": 2.5,
+   "ssim": 0.509,
+   "detail": 0.66
+  },
+  "08_south_road": {
+   "dE": 13.5,
+   "dL": 7.9,
+   "ssim": 0.458,
+   "detail": 0.71
+  }
+ },
+ "iter8": {
+  "01_church": {
+   "dE": 14.0,
+   "dL": 6.5,
+   "ssim": 0.468,
+   "detail": 1.0
+  },
+  "02_main_street_west": {
+   "dE": 19.0,
+   "dL": 0.6,
+   "ssim": 0.318,
+   "detail": 0.56
+  },
+  "03_junction_fjord": {
+   "dE": 10.5,
+   "dL": -2.4,
+   "ssim": 0.524,
+   "detail": 0.59
+  },
+  "04_centre_shops": {
+   "dE": 9.8,
+   "dL": -0.4,
+   "ssim": 0.511,
+   "detail": 0.82
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.84
+  },
+  "06_retaining_wall": {
+   "dE": 12.4,
+   "dL": 2.1,
+   "ssim": 0.413,
+   "detail": 0.84
+  },
+  "07_upper_village": {
+   "dE": 10.9,
+   "dL": 2.5,
+   "ssim": 0.509,
+   "detail": 0.67
+  },
+  "08_south_road": {
+   "dE": 13.5,
+   "dL": 7.9,
+   "ssim": 0.458,
+   "detail": 0.71
+  }
+ },
+ "iter9": {
+  "01_church": {
+   "dE": 14.0,
+   "dL": 6.5,
+   "ssim": 0.468,
+   "detail": 1.0
+  },
+  "02_main_street_west": {
+   "dE": 19.0,
+   "dL": 0.5,
+   "ssim": 0.317,
+   "detail": 0.56
+  },
+  "03_junction_fjord": {
+   "dE": 10.5,
+   "dL": -2.4,
+   "ssim": 0.522,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 9.8,
+   "dL": -0.4,
+   "ssim": 0.495,
+   "detail": 0.83
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 12.4,
+   "dL": 2.1,
+   "ssim": 0.413,
+   "detail": 0.87
+  },
+  "07_upper_village": {
+   "dE": 10.9,
+   "dL": 2.4,
+   "ssim": 0.51,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.5,
+   "dL": 7.8,
+   "ssim": 0.459,
+   "detail": 0.72
+  }
+ },
+ "iter10": {
+  "01_church": {
+   "dE": 14.1,
+   "dL": 6.6,
+   "ssim": 0.469,
+   "detail": 0.98
+  },
+  "02_main_street_west": {
+   "dE": 18.3,
+   "dL": -1.9,
+   "ssim": 0.311,
+   "detail": 0.61
+  },
+  "03_junction_fjord": {
+   "dE": 10.5,
+   "dL": -2.4,
+   "ssim": 0.522,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 9.8,
+   "dL": -0.4,
+   "ssim": 0.495,
+   "detail": 0.82
+  },
+  "05_waterfront": {
+   "dE": 11.5,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 12.4,
+   "dL": 2.5,
+   "ssim": 0.413,
+   "detail": 0.87
+  },
+  "07_upper_village": {
+   "dE": 11.1,
+   "dL": 2.8,
+   "ssim": 0.511,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.5,
+   "dL": 7.8,
+   "ssim": 0.459,
+   "detail": 0.72
+  }
+ },
+ "iter11": {
+  "01_church": {
+   "dE": 13.0,
+   "dL": 4.5,
+   "ssim": 0.455,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.4,
+   "dL": -0.6,
+   "ssim": 0.326,
+   "detail": 0.64
+  },
+  "03_junction_fjord": {
+   "dE": 10.5,
+   "dL": -2.4,
+   "ssim": 0.518,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 9.8,
+   "dL": -0.3,
+   "ssim": 0.501,
+   "detail": 0.82
+  },
+  "05_waterfront": {
+   "dE": 11.6,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.86
+  },
+  "06_retaining_wall": {
+   "dE": 10.6,
+   "dL": -0.6,
+   "ssim": 0.409,
+   "detail": 1.18
+  },
+  "07_upper_village": {
+   "dE": 8.8,
+   "dL": 0.3,
+   "ssim": 0.51,
+   "detail": 0.7
+  },
+  "08_south_road": {
+   "dE": 12.7,
+   "dL": 7.2,
+   "ssim": 0.46,
+   "detail": 0.8
+  }
+ },
+ "iter12": {
+  "01_church": {
+   "dE": 12.9,
+   "dL": 4.3,
+   "ssim": 0.456,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.4,
+   "dL": -0.8,
+   "ssim": 0.327,
+   "detail": 0.64
+  },
+  "03_junction_fjord": {
+   "dE": 10.5,
+   "dL": -2.5,
+   "ssim": 0.518,
+   "detail": 0.62
+  },
+  "04_centre_shops": {
+   "dE": 9.7,
+   "dL": -0.4,
+   "ssim": 0.5,
+   "detail": 0.82
+  },
+  "05_waterfront": {
+   "dE": 11.6,
+   "dL": 7.3,
+   "ssim": 0.452,
+   "detail": 0.86
+  },
+  "06_retaining_wall": {
+   "dE": 10.5,
+   "dL": -0.7,
+   "ssim": 0.41,
+   "detail": 1.17
+  },
+  "07_upper_village": {
+   "dE": 8.8,
+   "dL": 0.2,
+   "ssim": 0.51,
+   "detail": 0.7
+  },
+  "08_south_road": {
+   "dE": 12.7,
+   "dL": 7.1,
+   "ssim": 0.459,
+   "detail": 0.8
+  }
+ },
+ "iter13": {
+  "01_church": {
+   "dE": 12.9,
+   "dL": 4.1,
+   "ssim": 0.455,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.4,
+   "dL": -1.8,
+   "ssim": 0.322,
+   "detail": 0.62
+  },
+  "03_junction_fjord": {
+   "dE": 11.5,
+   "dL": -3.4,
+   "ssim": 0.48,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 11.0,
+   "dL": -1.2,
+   "ssim": 0.494,
+   "detail": 0.75
+  },
+  "05_waterfront": {
+   "dE": 11.6,
+   "dL": 7.2,
+   "ssim": 0.447,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.6,
+   "dL": -0.7,
+   "ssim": 0.41,
+   "detail": 1.17
+  },
+  "07_upper_village": {
+   "dE": 9.0,
+   "dL": 0.4,
+   "ssim": 0.491,
+   "detail": 0.69
+  },
+  "08_south_road": {
+   "dE": 12.8,
+   "dL": 7.1,
+   "ssim": 0.451,
+   "detail": 0.78
+  }
+ },
+ "iter14": {
+  "01_church": {
+   "dE": 12.9,
+   "dL": 4.1,
+   "ssim": 0.455,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.4,
+   "dL": -1.8,
+   "ssim": 0.321,
+   "detail": 0.62
+  },
+  "03_junction_fjord": {
+   "dE": 11.5,
+   "dL": -3.5,
+   "ssim": 0.478,
+   "detail": 0.55
+  },
+  "04_centre_shops": {
+   "dE": 11.0,
+   "dL": -1.2,
+   "ssim": 0.494,
+   "detail": 0.75
+  },
+  "05_waterfront": {
+   "dE": 11.6,
+   "dL": 7.2,
+   "ssim": 0.447,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.6,
+   "dL": -0.7,
+   "ssim": 0.41,
+   "detail": 1.17
+  },
+  "07_upper_village": {
+   "dE": 9.0,
+   "dL": 0.4,
+   "ssim": 0.49,
+   "detail": 0.69
+  },
+  "08_south_road": {
+   "dE": 12.8,
+   "dL": 7.1,
+   "ssim": 0.451,
+   "detail": 0.78
+  }
+ },
+ "iter15": {
+  "01_church": {
+   "dE": 12.9,
+   "dL": 4.1,
+   "ssim": 0.455,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.3,
+   "dL": -1.8,
+   "ssim": 0.323,
+   "detail": 0.62
+  },
+  "03_junction_fjord": {
+   "dE": 11.5,
+   "dL": -3.4,
+   "ssim": 0.478,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 11.0,
+   "dL": -1.2,
+   "ssim": 0.494,
+   "detail": 0.74
+  },
+  "05_waterfront": {
+   "dE": 11.6,
+   "dL": 7.2,
+   "ssim": 0.447,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.5,
+   "dL": -0.7,
+   "ssim": 0.409,
+   "detail": 1.17
+  },
+  "07_upper_village": {
+   "dE": 9.1,
+   "dL": 0.5,
+   "ssim": 0.489,
+   "detail": 0.69
+  },
+  "08_south_road": {
+   "dE": 12.8,
+   "dL": 7.1,
+   "ssim": 0.452,
+   "detail": 0.78
+  }
+ },
+ "iter16": {
+  "01_church": {
+   "dE": 12.8,
+   "dL": 4.6,
+   "ssim": 0.461,
+   "detail": 1.11
+  },
+  "02_main_street_west": {
+   "dE": 18.6,
+   "dL": -2.3,
+   "ssim": 0.321,
+   "detail": 0.63
+  },
+  "03_junction_fjord": {
+   "dE": 11.6,
+   "dL": -3.4,
+   "ssim": 0.475,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 10.2,
+   "dL": -3.2,
+   "ssim": 0.505,
+   "detail": 0.89
+  },
+  "05_waterfront": {
+   "dE": 12.0,
+   "dL": 7.6,
+   "ssim": 0.433,
+   "detail": 0.89
+  },
+  "06_retaining_wall": {
+   "dE": 10.9,
+   "dL": -2.3,
+   "ssim": 0.405,
+   "detail": 1.17
+  },
+  "07_upper_village": {
+   "dE": 9.2,
+   "dL": -0.1,
+   "ssim": 0.482,
+   "detail": 0.71
+  },
+  "08_south_road": {
+   "dE": 12.9,
+   "dL": 7.1,
+   "ssim": 0.454,
+   "detail": 0.8
+  }
+ },
+ "iter17": {
+  "01_church": {
+   "dE": 13.8,
+   "dL": 6.2,
+   "ssim": 0.475,
+   "detail": 0.96
+  },
+  "02_main_street_west": {
+   "dE": 18.9,
+   "dL": 1.2,
+   "ssim": 0.315,
+   "detail": 0.63
+  },
+  "03_junction_fjord": {
+   "dE": 11.6,
+   "dL": -3.4,
+   "ssim": 0.476,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 10.2,
+   "dL": -2.9,
+   "ssim": 0.504,
+   "detail": 0.9
+  },
+  "05_waterfront": {
+   "dE": 12.0,
+   "dL": 7.7,
+   "ssim": 0.433,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.5,
+   "dL": -0.6,
+   "ssim": 0.412,
+   "detail": 1.15
+  },
+  "07_upper_village": {
+   "dE": 9.4,
+   "dL": 0.8,
+   "ssim": 0.481,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.4,
+   "dL": 7.8,
+   "ssim": 0.454,
+   "detail": 0.83
+  }
+ },
+ "iter18": {
+  "01_church": {
+   "dE": 13.8,
+   "dL": 6.2,
+   "ssim": 0.475,
+   "detail": 0.96
+  },
+  "02_main_street_west": {
+   "dE": 18.9,
+   "dL": 1.2,
+   "ssim": 0.314,
+   "detail": 0.63
+  },
+  "03_junction_fjord": {
+   "dE": 11.6,
+   "dL": -3.4,
+   "ssim": 0.475,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 10.2,
+   "dL": -2.9,
+   "ssim": 0.504,
+   "detail": 0.9
+  },
+  "05_waterfront": {
+   "dE": 12.0,
+   "dL": 7.7,
+   "ssim": 0.433,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.5,
+   "dL": -0.6,
+   "ssim": 0.412,
+   "detail": 1.15
+  },
+  "07_upper_village": {
+   "dE": 9.4,
+   "dL": 0.8,
+   "ssim": 0.479,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.3,
+   "dL": 7.8,
+   "ssim": 0.454,
+   "detail": 0.83
+  }
+ },
+ "iter19": {
+  "01_church": {
+   "dE": 13.8,
+   "dL": 6.2,
+   "ssim": 0.475,
+   "detail": 0.96
+  },
+  "02_main_street_west": {
+   "dE": 19.0,
+   "dL": 1.2,
+   "ssim": 0.316,
+   "detail": 0.62
+  },
+  "03_junction_fjord": {
+   "dE": 11.6,
+   "dL": -3.4,
+   "ssim": 0.476,
+   "detail": 0.56
+  },
+  "04_centre_shops": {
+   "dE": 10.2,
+   "dL": -2.9,
+   "ssim": 0.504,
+   "detail": 0.9
+  },
+  "05_waterfront": {
+   "dE": 12.0,
+   "dL": 7.7,
+   "ssim": 0.433,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.2,
+   "dL": -0.5,
+   "ssim": 0.414,
+   "detail": 1.13
+  },
+  "07_upper_village": {
+   "dE": 9.4,
+   "dL": 0.8,
+   "ssim": 0.481,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.4,
+   "dL": 7.8,
+   "ssim": 0.453,
+   "detail": 0.83
+  }
+ }
+}

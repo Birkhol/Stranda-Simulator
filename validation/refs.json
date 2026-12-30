@@ -1,0 +1,8 @@
+[{"name":"01_church","at":[90,3],"look":[98,27],"pitch":12,"fov":62},
+{"name":"02_main_street_west","at":[60,28],"heading":282,"pitch":4,"fov":65},
+{"name":"03_junction_fjord","at":[128,12],"heading":60,"pitch":3,"fov":65},
+{"name":"04_centre_shops","at":[-60,60],"heading":100,"pitch":4,"fov":65},
+{"name":"05_waterfront","at":[190,90],"heading":40,"pitch":2,"fov":65},
+{"name":"06_retaining_wall","at":[-600,200],"heading":260,"pitch":3,"fov":65},
+{"name":"07_upper_village","at":[-1000,300],"heading":90,"pitch":0,"fov":65},
+{"name":"08_south_road","at":[230,-700],"heading":350,"pitch":2,"fov":65}]
