@@ -948,5 +948,55 @@
    "ssim": 0.453,
    "detail": 0.83
   }
+ },
+ "iter20": {
+  "01_church": {
+   "dE": 13.8,
+   "dL": 6.2,
+   "ssim": 0.475,
+   "detail": 0.96
+  },
+  "02_main_street_west": {
+   "dE": 18.9,
+   "dL": 1.5,
+   "ssim": 0.312,
+   "detail": 0.62
+  },
+  "03_junction_fjord": {
+   "dE": 11.6,
+   "dL": -3.3,
+   "ssim": 0.473,
+   "detail": 0.55
+  },
+  "04_centre_shops": {
+   "dE": 10.2,
+   "dL": -2.8,
+   "ssim": 0.505,
+   "detail": 0.9
+  },
+  "05_waterfront": {
+   "dE": 12.0,
+   "dL": 7.7,
+   "ssim": 0.433,
+   "detail": 0.85
+  },
+  "06_retaining_wall": {
+   "dE": 10.3,
+   "dL": -0.4,
+   "ssim": 0.416,
+   "detail": 1.12
+  },
+  "07_upper_village": {
+   "dE": 9.4,
+   "dL": 0.9,
+   "ssim": 0.48,
+   "detail": 0.68
+  },
+  "08_south_road": {
+   "dE": 13.4,
+   "dL": 7.8,
+   "ssim": 0.45,
+   "detail": 0.83
+  }
  }
 }

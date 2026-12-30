@@ -116,3 +116,12 @@ Sound was measured, not judged by ear.
 - **Tunnels.** Portals and lining were modelled after road photos from 2025, looked at by eye. They are not part of the scored comparison.
 - **The eight reference views** were rendered again (iteration 19) and inspected. Scores are unchanged: colour difference 12.5, similarity 0.444. The inspection found a guard rail in view 07 that had been moved onto the footpath by a new rule; the rule was corrected.
 - **Speed with the larger map**, High at 1920 × 1080 without a frame limit: 5.2–5.9 ms per frame at five places (main street 5.2, woods 5.9, ski resort 5.5, Bygdavegen 5.5). Against log entry 52 the main street is faster and the open places are 1–3 ms slower. Loading takes about 15 s (12 s before), graphics memory about 4.5 GB (3.6 GB before).
+
+## Quay, roads, lifts and Spar Svingen (30 December 2026)
+
+- **Compared by eye** with the pictures supplied by the user: gondola, start of Bygdavegen, start of Strandvegen, the quay with the stone chair, Spar Svingen, the junction by Esso. These pictures were only looked at; nothing from them is used in the game.
+- **Lifts.** Smallest distance from rope to ground, checked along every lift: 5.5 m on Roaldheisa, where cabins reach 5.25 m down, 5.2 m on Fursetheisa, where chairs reach 3.55 m, and 3.1–3.5 m on the drag lifts.
+- **Holes.** 173.8 km of road checked, 0 holes.
+- **The eight reference views** were rendered again (iteration 20) and inspected. Scores are unchanged: colour difference 12.5, similarity 0.443.
+- **Flicker.** 72 cameras, none with fighting surfaces.
+- **Speed.** Measured while another game was running on the same computer, so only the comparison counts: main street 8.5 ms per frame for the published version, 10.9 ms for this one. About 1.5 ms of the difference is traffic and people, which can be turned down in the settings.

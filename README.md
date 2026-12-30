@@ -28,8 +28,10 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 |---|---|
 | W A S D, mouse | walk and look, drive, or steer a boat (S is astern) |
 | Shift / Space / C | run / jump (handbrake in the car) / crouch |
+| F | take out the fishing rod: hold the left mouse button to cast, reel in with it, right button to strike and to keep the rod up |
+| K | put on or take off skis where there is snow: W pushes or tucks, A and D turn, S brakes, Space jumps, E boards a lift, R restarts the slalom |
 | E | get into any parked car or moored boat, get out again, climb out of the water, or ride the gondola lift |
-| Free camera (switched on in F2) | W A S D and mouse, Space up, left Ctrl down, Shift faster |
+| Free camera (switched on in F2) | W A S D and mouse, Space up, left Ctrl down, Shift faster the longer it is held |
 | L | headlights, or navigation lights on a boat |
 | M / H | minimap / hide the interface |
 | P | save a picture |
@@ -41,10 +43,12 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 
 | Path | Content |
 |---|---|
-| `src/world` | terrain, buildings, vegetation, water, river, bridges, walls, quay, landmarks, street objects. Built by hand from photos: `quay.ts`, `ferry.ts`, `stadium.ts` (Mona), `kirstens.ts`, all on the helper `kit.ts` |
+| `src/world` | terrain, buildings, vegetation, water, river, bridges, walls, quay, landmarks, street objects. Built by hand from photos: `quay.ts`, `ferry.ts`, `stadium.ts` (Mona), `kirstens.ts`, `pier.ts`, `spar.ts`, all on the helper `kit.ts` |
 | `src/env`, `src/render` | sun position, sky, weather, shadows, post-processing |
 | `src/world/lifts.ts` | ski lifts, stations and moving cabins |
-| `src/vehicle/carModel.ts` | the seven car types (`SPECS`): size, weight, engine, share among parked cars |
+| `src/vehicle/carModel.ts` | the twelve car types (`SPECS`): size, weight, engine, share among parked cars; bodies are shaped in `carBody.ts` |
+| `src/life` | traffic and people |
+| `src/play` | fishing and skiing |
 | `src/vehicle/boatModel.ts`, `boat.ts`, `src/world/marina.ts` | the six boat types (`BOATS`), how they float, plane and steer, wake and spray; pontoons and moored boats |
 | `src/world/tunnels.ts` | Røyrtunnelen and the first part of Ljøtunnelen |
 | `src/player`, `src/vehicle`, `src/physics`, `src/audio`, `src/ui` | gameplay |
@@ -53,7 +57,7 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 | `tools/shot.mjs`, `compare.py`, `iterate.sh` | automated photo comparison |
 | `tools/zfight.mjs` | finds flickering surfaces (z-fighting) from 72 cameras; `--control` plants a fault to prove it works, `--ground` checks paint and kerbs against the coarse far terrain; `--cx -5400 --cn -1800` scans the ski resort |
 | `tools/geo/pixel.py` | looks up where a pixel in a road photo is on the map |
-| `tools/test.mjs` | behaviour tests: `walk`, `drive`, `cars` (parked cars, developer tools, all types, seam, lift; `--part 0/4` to split), `ui`, `extras`, `bridges` (every bridge, both ways), `walls` (every wall of every building, `--part 0/4` to split), `places` (stadium, no stream on a road), `boats` (every boat type, out of the marina, swimming), `roads` (all of Dalevegen and Fursetvegen by car, both ways, `--part 0/4` to split) |
+| `tools/test.mjs` | behaviour tests: `life` (traffic and people), `fish` (`--part 0/3`), `ski` (`--part 0/2`), `lifts`, `look` (same picture after changing quality), `walk`, `drive`, `cars` (parked cars, developer tools, all types, seam, lift; `--part 0/4` to split), `ui`, `extras`, `bridges` (every bridge, both ways), `walls` (every wall of every building, `--part 0/4` to split), `places` (stadium, no stream on a road), `boats` (every boat type, out of the marina, swimming), `roads` (all of Dalevegen and Fursetvegen by car, both ways, `--part 0/4` to split) |
 | `data` | downloads and intermediate results, not needed to run the game |
 | `docs` | accuracy report, development log, known inaccuracies, sources and licences |
 
@@ -69,7 +73,7 @@ Order of the scripts in `tools/geo`, run with `.venv/Scripts/python`: `fetch`, `
 
 `data/cache` can be deleted at any time; it is rebuilt when needed. Unpacked panoramas take about 70 MB each, so the scripts delete them again when they finish; `KEEP_PANOS=1` keeps them between steps.
 
-The outer squares (`fjell`, `bygd`, `dal1`, `dal2`, `dal3`) are built with `sh tools/geo/build_area.sh <square>` after `STRANDA_AREA=<square>` runs of the fetch, `calibrate`, `roofs`, `build_terrain` and `photo_canopy` steps. `build_tunnels.py` and `build_marina.py` write their own files. `merge_areas.py` always comes last and joins everything; `check_roads.py` then looks for holes in the roads.
+The outer squares (`fjell`, `bygd`, `dal1`, `dal2`, `dal3`) are built with `sh tools/geo/build_area.sh <square>` after `STRANDA_AREA=<square>` runs of the fetch, `calibrate`, `roofs`, `build_terrain` and `photo_canopy` steps. `build_tunnels.py`, `build_marina.py` and `build_play.py 0.0195` (rivers, lakes and ski runs for fishing and skiing) write their own files. `merge_areas.py` always comes last and joins everything; `check_roads.py` then looks for holes in the roads.
 
 ## Licences
 

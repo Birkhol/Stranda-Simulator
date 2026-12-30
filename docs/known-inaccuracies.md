@@ -10,7 +10,7 @@
 | Roof colour | 399 buildings | 1,571 buildings |
 | Eaves | ridge heights | on 751 buildings the measured eaves were too close to the ground, so the roof pitch was eased; 19 buildings keep a plain low volume because the survey shows nothing usable |
 | Side-street houses | outline, height, roof | house style, basement storey, balconies, canopies, window sizes, trim colour. One balcony house (view 08) is built from its photo |
-| Ski lifts (7) | line, station positions; 46 of 50 tower heights | 4 tower heights, shape and colour of cabins, chairs, towers and stations, rope sag, speed profile in the stations |
+| Ski lifts (7) | line, station positions; 46 of 50 tower heights | 4 tower heights; 22 extra towers, added where the estimated rope would have touched the ground (10 on Egga, 6 on Fursettrekket, 3 each on Roaldshorn and Roaldheisa) and not found in any survey; shape and colour of cabins and chairs (after pictures supplied by the user), towers and stations, rope sag, speed profile in the stations |
 | Resort buildings | outline, height, roof shape | wall colours, except the red turf-roofed lodge. Turf roofs elsewhere are a guess |
 | Church | plan, heights, visible openings | north side, not visible from any road photo |
 | Ferry quay | ramp, towers, kiosk, sheds (triangulated to 0.10–0.15 m) | service deck north of the ramp, bollard spacing |
@@ -27,6 +27,11 @@
 | Tunnels | line and road height; portal width, height and slope | lining, lamps and equipment, after road photos |
 | Boat behaviour | – | speed, turning circle and stopping distance are typical figures for boats of that size, not measurements |
 | Snow | ski runs from OpenStreetMap | height of the snow line in each month (one typical figure per month, not a weather record), depth, which roads are ploughed, width of the groomed runs. Snow is a surface colour: it has no thickness and leaves no tracks |
+| Quay with the stone chair | outline, level, place of chair, boxes and tables; plan of the floating dock | the side of the chair that faces away from the road, height of the dock, everything under water |
+| Spar Svingen | outline, height, and the sides seen from the road | the back, and the inside of the shop |
+| Fishing | rivers, lakes and depth near the shore as in the rows above | which fish live where, their weights, months and bite rates (typical Norwegian figures, not a survey of Stranda) |
+| Skiing | runs, lifts and terrain | friction, turning and air drag (typical figures), the slalom course |
+| Traffic and people | roads, speed limits where the data has them | everything else |
 | Leaves | – | broad-leaved trees are bare from about November to April |
 | Sun | computed from date, time and position | cloud shapes |
 | Sound | – | fully synthesised, no recordings from Stranda |
@@ -64,9 +69,11 @@
 - **Distant forest:** beyond 900 m the trees are gradually thinned, to 65 % at 3 km, and drawn a little wider to fill the gaps.
 - **Trees by the road:** the survey gives the top of the crown, not the trunk. 962 trunks that would have stood on or against the asphalt were moved outwards, at most 2.2 m.
 - **Months:** changing between a snowy and a green month gives a short hitch while the trees are redrawn (0.05–0.08 s measured).
-- **Ski pistes** have no markings, snow guns, nets or signs.
+- **Ski pistes** have no markings, snow guns, nets or signs. The slalom course is an addition for the game and does not exist on the map.
 - **Fursetbrua** lies in a bend, but its deck is modelled as a straight piece.
 - **Parked cars** stand on real parking places, but the cars themselves, their types and colours are invented.
-- **The seven car types** are generic designs that share one basic shape, not real models. The pickup has a covered load bed, and all interiors are alike.
-- **No traffic, people or animals.**
+- **The twelve car types** are generic designs, not real models, and all interiors are alike. The mirrors show no picture.
+- **Traffic and people** are invented: how many, who they are, where they go. People do not enter buildings, cars do not park, and there are no animals. Drivers do not use indicators.
+- **Fishing** is a game. Real rules (licences, seasons, protected salmon) are not modelled, and nothing says that these species are caught at these exact spots.
+- **Skiing** works anywhere above the snow line, but snow has no depth, so there is no loose snow to sink into.
 - **Hardware:** tested on one computer only (RTX 5070 Ti). Other graphics cards and browsers other than Chromium are untested.

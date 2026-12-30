@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Kartverket høydedata (terrain, surface, sea floor; "NDH Møre Vest 2pkt 2015", "Bilde Sunnmøre nord del2 2024") | terrain, building heights, trees, bridges, lift tower heights, tunnel portals, pontoons and boats in the marina, in all six squares | CC BY 4.0, © Kartverket ([terms](https://proxy.kartverket.no/en/api-and-data/terms-of-use), [dataset entry](https://data.norge.no/en/datasets/1a7327eb-1fa5-3432-8dea-fc198a5ede13/hoyde-dtm1)) | used |
 | Kartverket addresses | address points | CC BY 4.0, © Kartverket (same general terms) | used |
-| OpenStreetMap | building outlines, roads, land use, waterways, bridges, ski lifts | ODbL, © OpenStreetMap contributors | used |
+| OpenStreetMap | building outlines, roads, land use, waterways, lakes, bridges, ski lifts and ski runs | ODbL, © OpenStreetMap contributors | used |
 | NVDB, Statens vegvesen | lamps, signs, guardrails, fences, kerbs, crossings, road markings, retaining walls, tunnels | NLOD | used |
 | Vegbilder 360°, Statens vegvesen, 2024 and 2025 | street and facade textures, colours, reference photos | NLOD ([dataset](https://dataut.vegvesen.no/en/dataset/groups/vegbilder)) | used |
 | NIBIO SR16 | tree species, distant forest | the service states that no conditions apply | used, credited |

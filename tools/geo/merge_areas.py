@@ -82,6 +82,36 @@ for o in O["rails"]:
     l = np.array([p[:2] for p in o["l"]], float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(l, axis=0).T))]; q = np.unique(np.r_[s, np.arange(0, s[-1], 2.)]); x = np.c_[np.interp(q, s, l[:, 0]), np.interp(q, s, l[:, 1])]; d = np.array([edge(p, .2, .7, 2.2) for p in x])
     if np.hypot(*d.T).max() < .05: continue
     m = np.hypot(*d.T); u = np.array([d[max(range(len(q)), key=lambda j: m[j] - abs(q[j]-a)*.2)] for a in q]); k = np.array([max(max(m[j] - max(abs(q[j]-a)-2, 0)*.2 for j in range(len(q))), 0) for a in q]); x += u/np.maximum(np.hypot(*u.T), 1e-6)[:, None]*k[:, None]; o["l"] = [[r2(a), r2(b)] for a, b in x]; nm += int((m > .05).sum())*2
+# The survey points of a rail scatter a few decimetres to either side, which looks like a rail that has been driven into. Along a road it is one smooth line:
+# its distance from the road axis is evened out over about 25 m, never closer than the edge of the lane, and jumps back and forth are taken out.
+def smooth_rail(l):
+    x = np.array([p[:2] for p in l], float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(x, axis=0).T))]
+    if s[-1] < 5: return [l]
+    q = np.linspace(0, s[-1], max(int(round(s[-1]/2)), 2)+1); x = np.c_[np.interp(q, s, x[:, 0]), np.interp(q, s, x[:, 1])]; runs, cur = [], []
+    for p in x:
+        P0 = Point(*p); best = None
+        for i in _t.query(P0, predicate="dwithin", distance=8.5):
+            g = _g[i]; a = g.project(P0); c = g.interpolate(a); d = c.distance(P0)
+            if 0.05 < a < g.length - .05 and (best is None or d - (1.2 if cur and cur[-1][0] == i else 0) < best[3]): c0, c1 = g.interpolate(max(a-1, 0)), g.interpolate(min(a+1, g.length)); t = np.array([c1.x-c0.x, c1.y-c0.y]); t /= np.hypot(*t); best = (i, a, float((p[0]-c.x)*t[1] - (p[1]-c.y)*t[0]), d)
+        k = (best[0], best[1], best[2]) if best else (-1, 0, 0)
+        if cur and (cur[-1][0] != k[0] or (k[0] >= 0 and cur[-1][2]*k[2] < 0)): runs.append(cur); cur = []
+        cur.append((*k, p))
+    runs.append(cur); out = []
+    for r in runs:
+        P = np.array([k[3] for k in r])
+        if r[0][0] < 0 or len(r) < 4: out.append(P); continue
+        i = r[0][0]; g = _g[i]; a = np.array([k[1] for k in r]); v = np.array([k[2] for k in r]); sg = np.sign(np.median(v)); d = np.abs(v); n = len(d); m = np.array([np.median(d[max(j-4, 0):j+5]) for j in range(n)]); w = np.exp(-.5*(np.arange(-12, 13)/4.)**2); e = np.pad(m, 12, mode="edge"); m = np.convolve(e, w/w.sum(), "valid"); m = np.maximum(m, min(_r[i]["w"], 7.6)/2 + .15 if not len(_bt.query(Point(*P[n//2]), predicate="dwithin", distance=7)) else 0)
+        o = [];
+        for a_, v_ in zip(a, m): c0, c1, c = g.interpolate(max(a_-3, 0)), g.interpolate(min(a_+3, g.length)), g.interpolate(a_); t = np.array([c1.x-c0.x, c1.y-c0.y]); t /= np.hypot(*t); o.append([c.x + t[1]*sg*v_, c.y - t[0]*sg*v_])
+        o = np.array(o)
+        for _ in range(3): o[1:-1] = .25*o[:-2] + .5*o[1:-1] + .25*o[2:]
+        out.append(o)
+    j = [out[0]]      # neighbouring runs joined again where they meet
+    for o in out[1:]:
+        if np.hypot(*(o[0]-j[-1][-1])) < 3.2: j[-1] = np.r_[j[-1], o]
+        else: j.append(o)
+    return [[[r2(a), r2(b)] for a, b in o] for o in j if len(o) > 1]
+nr = [o for o in O["rails"] for _ in (0,)]; O["rails"] = [{**o, "l": l} for o in nr for l in (smooth_rail(o["l"]) if not len(_bt.query(Point(*o["l"][len(o["l"])//2][:2]), predicate="dwithin", distance=4)) else [o["l"]])]
 for o in O["signs"] + O["lamps"]:
     if mine("core", *o["p"][:2]): continue      # in the village the signs were checked against photos; some stand on traffic islands
     d = edge(o["p"], .35, .6, 2.4)
@@ -100,6 +130,14 @@ write("props", P)
 W = []
 for k in J:
     for w in J[k]["walls"]: q = [mv(k, p) for p in w["p"]]; W += [{**w, "p": q}] if mine(k, *q[len(q)//2][:2]) else []
+from shapely import STRtree, linestrings, points, line_locate_point, line_interpolate_point, distance, get_coordinates
+_wr = [r for r in R if not r["br"] and r["hw"] not in ("footway", "path", "cycleway", "steps", "track", "service")]; _wg = np.array([linestrings(np.array(r["p"])[:, :2]) for r in _wr]); _wt = STRtree(_wg)
+def outside(w):
+    """A wall that carries a road stands outside its edge and its guard rail; the surveyed line is up to 1.5 m off and may lie in the lane."""
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    p = np.array(w["p"], float); q = points(p[:, :2]); k = _wt.nearest(q); d = distance(_wg[k], q); need = np.where(d < 7, np.array([_wr[i]["w"]/2 + .8 for i in k]) - d, 0); need = np.clip(gaussian_filter1d(maximum_filter1d(need, 7, mode="nearest"), 2.5, mode="nearest"), 0, 2.5)
+    f = line_interpolate_point(_wg[k], line_locate_point(_wg[k], q)); o = p[:, :2] - get_coordinates(f); o /= np.maximum(np.hypot(*o.T), .05)[:, None]; o = np.where((np.sum(o*p[:, 4:6], 1) > .3)[:, None], o, p[:, 4:6]); p[:, :2] += o*need[:, None]; p[:, 3] = gaussian_filter1d(p[:, 3], 3, mode="nearest"); return [[round(float(v), 2) for v in q] for q in p], float(need.max())
+_m = [outside(w) for w in W if w.get("r")]; _i = iter(_m); W = [{**w, "p": next(_i)[0]} if w.get("r") else w for w in W]; print("walls under a road moved out of its lane, by at most m", [round(m, 1) for _, m in _m])
 write("walls", W)
 write("bridges", [{**b, "a": [b["a"][0] + OFF[k][0], b["a"][1] + OFF[k][1]]} for k in J for b in J[k]["bridges"] if mine(k, b["a"][0] + OFF[k][0], b["a"][1] + OFF[k][1])])
 write("culverts", [mv(k, c) for k in J for c in J[k]["culverts"] if mine(k, c[0] + OFF[k][0], c[1] + OFF[k][1])])
@@ -127,6 +165,8 @@ for a_, t in enumerate(T):
     i2, _, d2 = clear(new); bad = ~ok | (np.hypot(*(new-q[i]).T) > 2.2); bad[i2[d2 < need-.05]] = True; fp = STRtree([Polygon(np.array(f)[:, :2]) for f in P["footprints"] if len(f) > 3]); bad[np.unique(fp.query(points(new), predicate="dwithin", distance=.6)[0])] = True
     t[i[~bad], :2] = new[~bad]; keep = np.ones(len(t), bool); keep[i[bad]] = False; keep &= ~in_mouth(t[:, :2].astype(float)); T[a_] = t[keep]; moved += int((~bad).sum()); gone += int(bad.sum())
 print("trees moved off the road edge", moved, "removed", gone)
+NOT = [(-1151.5, -7.5)]      # the surface model has something standing in the junction Storgata / Hevsdalsvegen that is no tree (reported by a local)
+T = [t[np.all([np.hypot(t[:, 0]-a, t[:, 1]-b) > 1.5 for a, b in NOT], 0)] for t in T]
 t = np.concatenate(T); t = t[np.lexsort((t[:, 0] // 512, t[:, 1] // 512))]; t.astype("<f4").tofile(PUB / "trees.bin")
 V, I, nv = [], [], 0
 for k in J:
@@ -174,6 +214,14 @@ for k in J:
     a = cv2.resize(cv2.imread(str(SRC[k] / "core_land.webp"), -1)[..., :3], None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
     if k == "fjell": a = np.dstack([a, cv2.imread(str(SRC[k] / "pistes.png"), 0)])      # ski runs, see build_pistes.py
     cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, 95])[1].tofile(PUB / f"{k}_land.webp")
+def ploughed():
+    """In the square of the ski resort only the county road is ploughed; the small roads and car parks lie under snow. Alpha of the edge map: 255 = ploughed, 100 = not."""
+    from PIL import Image
+    im = np.asarray(Image.open(SRC["fjell"] / "core_sdf.webp"))[..., :3]; n = im.shape[0]; k = n/(2*CORE_HALF); x0, n0 = CENTRES["fjell"]; m = np.zeros((n, n), np.uint8)
+    for r in R:
+        if r["hw"].startswith(("primary", "secondary")): cv2.polylines(m, [np.round([[(q[0]-x0+CORE_HALF)*k*16, (CORE_HALF-(q[1]-n0))*k*16] for q in r["p"]]).astype(np.int32)], False, 255, int(12.6*k), cv2.LINE_AA, 4)
+    al = 100 + (cv2.GaussianBlur(m, (0, 0), .5*k).astype(np.float32)*155/255); Image.fromarray(np.dstack([im, np.round(al).astype(np.uint8)]), "RGBA").save(PUB / "fjell_sdf.webp", lossless=True, exact=True, method=4)
+ploughed()
 for f in ("height_far.webp", "far_land.webp"): shutil.copy2(SRC["core"] / f, PUB / f)
 print("buildings", n, "trees", [len(t) for t in T], "roads", len(R), "lines", len(L), "walls", len(W), {k: len(v) for k, v in O.items()}, {k: len(v) for k, v in P.items()}, "river vertices", nv, "MB", round(len(buf)/1e6, 1))
 # unpacked street photos (70 MB each) are only needed while the squares are built; this script always comes last

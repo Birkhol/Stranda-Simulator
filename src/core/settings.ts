@@ -7,7 +7,7 @@ export const PRESETS: Record<Preset, Quality> = {
   ultra: { scale: 1, msaa: 4, shadow: 4096, cascades: 4, shadowFar: 600, ao: 3, reflect: 0.6, reflectEvery: 1, near: 42, mid: 90, lod: 2.8, grass: 70000, herbs: 72000, sky: 4096, win: 1300 },
   photo: { scale: 1.5, msaa: 4, shadow: 4096, cascades: 4, shadowFar: 800, ao: 3, reflect: 1, reflectEvery: 1, near: 55, mid: 120, lod: 3.4, grass: 110000, herbs: 110000, sky: 8192, win: 2500 },
 };
-export const settings = { preset: 'high' as Preset, fov: 70, sens: 1, headBob: 0.5, master: 0.8, ambience: 0.8, vehicle: 0.8, minimap: false, crosshair: true, dynRes: true, weather: 'fair', hour: 13, month: 8, day: 13, timeFlow: false };
+export const settings = { preset: 'high' as Preset, fov: 70, sens: 1, headBob: 0.5, master: 0.8, ambience: 0.8, vehicle: 0.8, minimap: false, traffic: 0.7, people: 0.8, crosshair: true, dynRes: true, weather: 'fair', hour: 13, month: 8, day: 13, timeFlow: false };
 const K = 'stranda.settings';
 export function loadSettings() { try { Object.assign(settings, JSON.parse(localStorage.getItem(K) ?? '{}')); } catch { /* defaults */ } if (!(settings.preset in PRESETS)) settings.preset = 'high'; }
 export const saveSettings = () => { try { localStorage.setItem(K, JSON.stringify(settings)); } catch { /* storage unavailable */ } };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BASE, bin, json, tex, track } from '../core/assets';
-import { NOISE, patch, U } from '../render/shared';
+import { NOISE, patch, gpuOnly, U } from '../render/shared';
 export interface BInfo { id: number; t: string; n: string | null; c: [number, number]; s: 'photo' | 'colour' | 'estimated'; a: number }
 const TB = `vec3 wallT=normalize(vec3(-vWN.z,0.,vWN.x)+1e-5);`;
 /** Reconstructed buildings, chunked for culling. Geometry is measured; facades are photo-baked or estimated (see info[].s). */
@@ -41,7 +41,7 @@ export class Buildings {
     for (const l of blocks.values()) {
       const V = l.reduce((a, m) => a + m.v, 0), I = l.reduce((a, m) => a + m.i, 0), P = new Float32Array(V * 3), N = new Int8Array(V * 3), W = new Float32Array(V * 2), C = new Uint8Array(V * 4), X = new Uint32Array(I); let v = 0, i = 0;
       for (const m of l) { P.set(new Float32Array(buf, m.po, m.v * 3), v * 3); N.set(new Int8Array(buf, m.no, m.v * 3), v * 3); W.set(new Float32Array(buf, m.uo, m.v * 2), v * 2); C.set(new Uint8Array(buf, m.co, m.v * 4), v * 4); const x = new Uint32Array(buf, m.io, m.i); for (let k = 0; k < m.i; k++) X[i + k] = x[k] + v; v += m.v; i += m.i; }
-      const m = l[0], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(W, 2)); g.setAttribute('aCol', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(X, 1)); g.computeBoundingSphere();
+      const m = l[0], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(W, 2)); g.setAttribute('aCol', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(X, 1)); g.computeBoundingSphere(); gpuOnly(g);
       const o = new THREE.Mesh(g, m.kind === 'photo' ? photo[m.page] : near[m.kind]); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.kind = m.kind; this.group.add(o);
     }
     this.colliders = j.colliders.map((c: any, i: number) => ({ id: `${i}`, x: c.x, z: -c.n, pos: new Float32Array(buf, c.po, c.v * 3), idx: new Uint32Array(buf, c.io, c.i) })); this.windows(j, buf);
@@ -65,8 +65,8 @@ export class Buildings {
           else { float f=fract((vQ.y+vH.y)/.5); c*=mix(.55,1.,smoothstep(.0,.035,f)*smoothstep(1.,.97,f))*mix(.93,1.03,vn(vWP.xz*3.)); } }
         diffuseColor.rgb=c*mix(1.,.85,uWet*(1.-gG));`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.55,.045,gG);').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;'); });
     for (const w of j.windows) {
-      const g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const k of ['position', 'normal', 'aS', 'aK']) g.setAttribute(k, base.getAttribute(k)); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(buf, w.o, w.k * 11), 11);
-      g.setAttribute('i0', new THREE.InterleavedBufferAttribute(ib, 4, 0)); g.setAttribute('i1', new THREE.InterleavedBufferAttribute(ib, 4, 4)); g.setAttribute('i2', new THREE.InterleavedBufferAttribute(ib, 3, 8)); g.instanceCount = w.k;
+      const g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const k of ['position', 'normal', 'aS', 'aK']) g.setAttribute(k, base.getAttribute(k)); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(buf.slice(w.o, w.o + w.k * 44)), 11);
+      g.setAttribute('i0', new THREE.InterleavedBufferAttribute(ib, 4, 0)); g.setAttribute('i1', new THREE.InterleavedBufferAttribute(ib, 4, 4)); g.setAttribute('i2', new THREE.InterleavedBufferAttribute(ib, 3, 8)); g.instanceCount = w.k; ib.onUpload(function (this: any) { this.array = new Float32Array(0); });
       let y0 = 1e9, y1 = -1e9; const a = ib.array as Float32Array; for (let i = 0; i < w.k; i++) { y0 = Math.min(y0, a[i * 11 + 2]); y1 = Math.max(y1, a[i * 11 + 2]); if (a[i * 11 + 6] === 2) this.garages.push([a[i * 11], a[i * 11 + 1], a[i * 11 + 3]]); }
       const c = new THREE.Vector3(w.x, (y0 + y1) / 2, -w.n); g.boundingSphere = new THREE.Sphere(c, 200 + (y1 - y0) / 2); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.userData.c = c; this.winMeshes.push(m); this.group.add(m);
     }

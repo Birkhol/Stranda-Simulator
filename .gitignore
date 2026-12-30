@@ -15,8 +15,8 @@ __pycache__/
 # comparison pictures of every iteration; the reference photos and the latest side-by-side sheets are kept
 /validation/shots/
 /validation/iter*/*
-!/validation/iter19/
-!/validation/iter19/compare_*.jpg
+!/validation/iter20/
+!/validation/iter20/compare_*.jpg
 
 # test output
 /test-results/

@@ -29,14 +29,18 @@ function snow(s: { vertexShader: string; fragmentShader: string }, key: string) 
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + SNOW).replace('#include <lights_physical_fragment>', `{ vec3 sp=vFogRay+cameraPosition; float sk=snowAt(sp); if(sk>0.){ float up=inverseTransformDirection(normal,viewMatrix).y+(fract(sin(dot(floor(sp*${tree ? '5.' : bark ? '60.' : '2.'}),vec3(12.9,78.2,37.7)))*43758.5)-.5)*${tree ? '.7' : bark ? '.25' : '.12'}; float c=sk*smoothstep(${tree ? '.05,.95' : '.35,.62'},up)*${key === 'impostor' ? '(abs(vIR.x-1.5)<.6?.8:.30)' : tree ? '.8' : '1.'}; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.82,.88),c); roughnessFactor=mix(roughnessFactor,.9,c); metalnessFactor*=1.-c; } }
 #include <lights_physical_fragment>`);
 }
+/** Forget the processor's copy of a shape once the graphics card has it. Only for shapes that never change and that nothing reads again; `keep` names what is still read. */
+export function gpuOnly(g: THREE.BufferGeometry, keep: string[] = []) { const f = function (this: any) { this.array = new this.array.constructor(0); }; if (!g.boundingSphere) g.computeBoundingSphere(); for (const k in g.attributes) if (!keep.includes(k)) { const a = g.attributes[k] as any; (a.isInterleavedBufferAttribute ? a.data : a).onUpload(f); } if (g.index && !keep.includes('index')) (g.index as any).onUpload(f); }
 let csm: CSM | null = null;
 const patched = new Map<THREE.Material, { key: string; fn?: Patch }>();
 /** Use new shadow cascades. CSM.dispose() strips the shader changes from every material, so they are put back here. */
-export const setCSM = (c: CSM) => { csm = c; for (const [m, e] of patched) { attach(m, e.key, e.fn); m.needsUpdate = true; } };
+const CU = { CSM_cascades: { value: [] as THREE.Vector2[] }, cameraNear: { value: 1 }, shadowFar: { value: 1 } };      // shared: a shader that is kept when the cascades are renewed must see the new values
+export const dropCSM = (c: CSM) => { (c as any).shaders.clear(); c.remove(); c.dispose(); for (const l of c.lights) l.dispose(); };      // dispose() would delete values that kept shaders still use
+export const setCSM = (c: CSM) => { csm = c; CU.CSM_cascades.value = []; (c as any).shaders.set({ defines: { CSM_FADE: '' } }, { uniforms: CU }); (c as any)._updateUniforms(); for (const [m, e] of patched) { attach(m, e.key, e.fn); m.needsUpdate = true; } };
 function attach(m: THREE.Material, key: string, fn?: Patch) {
   if (csm) csm.setupMaterial(m);
   const base = m.onBeforeCompile;
-  m.onBeforeCompile = (s: any, r: any) => { base?.call(m, s, r); Object.assign(s.uniforms, U); fn?.(s); snow(s, key); light(s); if (/^(car|cab|plate)/.test(key)) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTun;\n#define SUNK smoothstep(.5,.95,uTun)').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=uTun; reflectedLight.indirectSpecular*=uTun;'); };
+  m.onBeforeCompile = (s: any, r: any) => { base?.call(m, s, r); if (csm) Object.assign(s.uniforms, CU); Object.assign(s.uniforms, U); fn?.(s); snow(s, key); light(s); if (/^(car|cab|plate)/.test(key)) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTun;\n#define SUNK smoothstep(.5,.95,uTun)').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=uTun; reflectedLight.indirectSpecular*=uTun;'); };
 }
 /** Sun visibility behind the mountains, and lamp light, for every lit material. No light objects, so nothing recompiles at dusk. */
 function light(s: { vertexShader: string; fragmentShader: string }) {

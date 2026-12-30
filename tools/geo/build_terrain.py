@@ -24,9 +24,19 @@ for e in EL:      # quays and breakwaters stay solid
         m = np.zeros(sea.shape, np.uint8); p = pts(e) if e["type"] == "way" else None
         if p is None: continue
         if AREA == "core" and tags(e)["man_made"] == "pier" and all(570 < x < 670 and -810 < n < -660 for x, n in np.asarray(p)[:, :2]): continue      # floating pontoons of the marina: water underneath, see build_marina.py
+        if e["id"] == 1580006862: continue      # the timber dock for the express boat floats too, see src/world/pier.ts
         w = float(tags(e).get("width", 3) or 3); q = (Polygon(p) if np.allclose(p[0], p[-1]) and len(p) > 3 else LineString(p).buffer(w/2)); cv2.fillPoly(m, [px(q.exterior.coords)], 1, shift=4); m = m > 0
         lv = np.median(dom[m]) if m.any() else 0; sea &= ~m; dtm[m] = np.where(dtm[m] < .6, np.clip(min(lv, 2.2), .9, 2.2), dtm[m])
 dist = cv2.distanceTransform(sea.astype(np.uint8), cv2.DIST_L2, 5); bed = -np.minimum(14, .25 + .42*dist); hgt = np.where(sea, bed, np.maximum(dtm, .05)).astype(np.float32)
+# The town quay between the ferry and the built-out square with the stone chair: a vertical wall in reality, a rocky bank in the 1 m laser grid. Outline: coastline in OpenStreetMap, checked against the 2024 surface model.
+JUT = Polygon([(190.6, 13.9), (194.9, 16.), (210.6, 19.2), (212., 21.), (212.4, 25.8), (211.2, 27.7), (190.6, 27.7)])      # its surface is drawn by src/world/pier.ts, 12 cm above the ground here
+QUAY = Polygon([(180, -34.1), (207.8, -34.1), (188.7, 13.2), (194.9, 16.), (210.6, 19.2), (212., 21.), (212.4, 25.8), (211.2, 27.7), (192.3, 27.6), (191.8, 40.4), (191.7, 41.6), (190., 86.), (180, 86.)]) if AREA == "core" else None
+if QUAY is not None:
+    J, I = np.meshgrid(np.arange(H+176, H+226), np.arange(H-90, H+36)); from shapely import contains_xy
+    X, Y = J-(H-.5), (H-.5)-I; jut = contains_xy(JUT, X, Y); ins, full = contains_xy(QUAY.buffer(-.7), X, Y), contains_xy(QUAY.buffer(.1), X, Y); d_ = dtm[I, J]; lv = float(np.median(d_[ins & (d_ > 1.5)])); say("quay level", round(lv, 2))
+    full &= ~(contains_xy(JUT.buffer(.3), X, Y) & ~ins & (X > 191.5))      # half-filled cells under the edge of the square would stick out of the water beside it
+    out_ = ~full & (X > 187) & (Y > -33) & (Y < 86); h_ = hgt[I, J]; hgt[I, J] = np.where(ins, np.where(jut, lv-.12, np.where((d_ > 1.6) & (d_ < 2.6), d_, lv)), np.where(out_, np.minimum(h_, -2.4), h_)); s_ = sea[I, J]; sea[I, J] = np.where(out_, True, np.where(ins, False, s_))
+    hgt[I, J] = np.where(contains_xy(JUT, X, Y) & ~contains_xy(JUT.buffer(-1.3), X, Y) & (X > 192), -2.4, hgt[I, J])      # the slope down to the sea bed lies inside the square, whose floor and walls src/world/pier.ts makes, and not in front of its wall
 fs = far.copy(); fsea = nd.binary_opening(far < .3, iterations=1); fsea = np.isin(nd.label(fsea)[0], [k for k, n in enumerate(np.bincount(nd.label(fsea)[0].ravel())) if k and n > 400]); fs[fsea] = -14
 np.save(DER / "hc_raw.npy", hgt); say("far MB", put16(fs, -20, .03125, "height_far.webp"))
 # --- roads -----------------------------------------------------------------
@@ -110,6 +120,32 @@ for r in roads:
     nfill += 1; print("  dip filled:", r["name"], r["hw"], np.round(q[int((top-z).argmax())]).tolist(), "m", round(float((top-z).max()), 1), "over", int(f.sum()), "m")
     x0, x1, y0, y1 = q[f, 0].min()-9, q[f, 0].max()+9, q[f, 1].min()-9, q[f, 1].max()+9; J, I = np.meshgrid(np.arange(int(x0+H), int(x1+H)+1), np.arange(int(H-y1), int(H-y0)+1)); X, Y = J-(H-.5), (H-.5)-I; d2 = (X[..., None]-q[f, 0])**2 + (Y[..., None]-q[f, 1])**2; n_ = d2.argmin(-1); d_ = np.sqrt(d2.min(-1)); lvl = top[f][n_] - np.maximum(d_ - r["w"]/2 - .9, 0)/1.3; hgt[I, J] = np.where(d_ < r["w"]/2 + 7, np.maximum(hgt[I, J], lvl), hgt[I, J])
 if nfill: np.save(DER / "hc_raw.npy", hgt)
+# The laser grid is smooth where a road is cut into a steep hillside, so the bank leans over the lane or the outer edge falls away. A road is even across its whole width:
+# where the ground differs from that by more than 10 cm it is levelled to the road's own height and crossfall (both read off the middle 3 m), with a steep bank above and below.
+def bed():
+    rank = dict(residential=0, unclassified=1, tertiary=2, secondary=3, primary=4); no = [LineString(pts(e)).buffer(2) for e in EL if e["type"] == "way" and tags(e).get("highway") and len(e["geometry"]) > 1 and (tags(e).get("tunnel") == "yes" or tags(e).get("bridge") == "yes")]; nt = STRtree(no); tot = 0; worst = []
+    smp = lambda x, y: cv2.remap(hgt, np.float32(x+(H-.5)), np.float32((H-.5)-y), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(float); sm = lambda a, s: cv2.GaussianBlur(np.float32(a)[None], (int(6*s)|1, 1), s, borderType=cv2.BORDER_REPLICATE)[0].astype(float)
+    for r in sorted([r for r in roads if r["hw"] in rank and not r["br"]], key=lambda r: rank[r["hw"]]):
+        l = LineString(r["p"]); m = int(l.length)
+        if m < 12: continue
+        u = np.linspace(0, l.length, m+1); q = np.array([l.interpolate(k).coords[0][:2] for k in u])
+        if (np.abs(q).max(1) > H-12).all(): continue
+        a, b = np.array([l.interpolate(max(k-2, 0)).coords[0][:2] for k in u]), np.array([l.interpolate(min(k+2, l.length)).coords[0][:2] for k in u]); t = b-a; t /= np.maximum(np.hypot(*t.T), 1e-6)[:, None]; N = np.c_[t[:, 1], -t[:, 0]]; hw = min(r["w"], 8.5)/2 + .3; o = np.arange(-hw, hw+.01, .4); Z = smp(q[:, :1]+N[:, :1]*o, q[:, 1:]+N[:, 1:]*o)
+        k = np.abs(o) <= 1.5; za = Z[:, k].mean(1); A = np.c_[o[k], np.ones(k.sum())]; c = np.linalg.lstsq(A, Z[:, k].T, rcond=None)[0][0]; md = nd.median_filter(za, 17, mode="nearest"); base = np.where(np.abs(za-md) < .12, za, md); base = np.where(np.abs(za-md) < .12, base, sm(base, 3)); c = sm(nd.median_filter(np.clip(c, -.06, .06), 15, mode="nearest"), 4)
+        dev = np.abs(Z - (base[:, None] + c[:, None]*o)).max(1); w = np.clip((dev-.10)/.15, 0, 1); w = sm(nd.maximum_filter1d(w, 7), 2.) if (w > 0).any() else w
+        if len(no): w *= np.array([np.clip((no[nt.nearest(Point(*k_))].distance(Point(*k_))-4)/8, 0, 1) for k_ in q])
+        w *= (np.abs(q).max(1) < H-12)
+        if w.max() < .05: continue
+        tot += int((w > .3).sum()); i_ = int((dev*w).argmax()); worst.append((round(float(dev[i_]), 1), r["name"], np.round(q[i_]).tolist()))
+        for s0 in range(0, m+1, 80):
+            i = np.arange(s0, min(s0+81, m+1))
+            if w[i].max() < .02: continue
+            x0, y0 = q[i].min(0)-hw-6; x1, y1 = q[i].max(0)+hw+6; J, I = np.meshgrid(np.arange(max(int(x0+H), 0), min(int(x1+H)+1, 2*H-1)), np.arange(max(int(H-y1), 0), min(int(H-y0)+1, 2*H-1))); X, Y = J-(H-.5), (H-.5)-I
+            d2 = (X[..., None]-q[i, 0])**2 + (Y[..., None]-q[i, 1])**2; n_ = i[d2.argmin(-1)]; dx, dy = X-q[n_, 0], Y-q[n_, 1]; v = dx*N[n_, 0]+dy*N[n_, 1]; al = np.abs(dx*t[n_, 0]+dy*t[n_, 1]); own = (al < 1.1) & ((n_ > i[0]) | (s0 == 0)) & (np.abs(v) < hw+4.5)
+            e = np.maximum(np.abs(v)-hw, 0); p = base[n_] + c[n_]*np.clip(v, -hw, hw); h = hgt[I, J]; lo = np.where(h > .1, p - .1*np.minimum(e, .5) - np.maximum(e-.5, 0)*1.1, -99.); up = p + .1*np.minimum(e, .5) + np.maximum(e-.5, 0)*2.2; g = np.where(e > 0, np.clip(h, lo, up), p); hgt[I, J] = np.where(own, h + (g-h)*w[n_], h)
+    say("road beds levelled", tot, "m; largest", sorted(worst, key=lambda k: -k[0])[:8])
+bed(); np.save(DER / "hc_raw.npy", hgt)
+if QUAY is not None: F.append(QUAY)
 B = buildings(); bt = STRtree([b[2] for b in B]); gar = 0
 for e in EL:
     tg = tags(e)

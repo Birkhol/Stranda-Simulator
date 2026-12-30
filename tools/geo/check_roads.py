@@ -1,4 +1,4 @@
-"""Follows every road of the finished map (public/world, all squares) on the surface the game uses, terrain or bridge deck, and reports where it lies clearly below the surveyed ground: a road dug away, or a bridge without a deck. Run after merge_areas.py. --all also checks footpaths."""
+"""Follows every road of the finished map (public/world, all squares) on the surface the game uses, terrain or bridge deck, and reports where it lies clearly below the surveyed ground: a road dug away, or a bridge without a deck. Beside the centre line that only counts where the lane itself dips too: where the survey shows the hillside reaching into the lane, build_terrain.py cuts the bank back on purpose. Run after merge_areas.py. --all also checks footpaths."""
 import json, sys, cv2, numpy as np
 W = "public/world/"; H2 = 2560; sys.path.insert(0, __file__.replace("\\", "/").rsplit("/", 1)[0]); from config import CENTRES, HSTEPS
 SQ = [(f"height_{k}.webp", HSTEPS[k], *c) for k, c in CENTRES.items()]
@@ -34,7 +34,7 @@ for r in R:
     if len(t) < 3: continue
     x, n = np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1]); d = np.gradient(np.c_[x, n], axis=0); d /= np.hypot(*d.T)[:, None]+1e-9
     for k in (-.3, 0, .3):
-        X, Y = x-d[:, 1]*k*r["w"], n+d[:, 0]*k*r["w"]; z, w = top(X, Y), survey(X, Y); km += np.isfinite(z).sum()*.0005/3; low = np.where(np.isfinite(z) & np.isfinite(w), w-z, 0); i = int(low.argmax())
+        X, Y = x-d[:, 1]*k*r["w"], n+d[:, 0]*k*r["w"]; z, w = top(X, Y), survey(X, Y); km += np.isfinite(z).sum()*.0005/3; low = np.where(np.isfinite(z) & np.isfinite(w) & ((k == 0) | (z < top(x, n) - .35)), w-z, 0); i = int(low.argmax())
         if low[i] > .8 and not any(np.hypot(x[i]-a, n[i]-b) < c for a, b, c, _ in KNOWN) and WALL.distance(Point(x[i]-d[i, 1]*k*r["w"], n[i]+d[i, 0]*k*r["w"])) > 1.5: bad.append((float(low[i]), r["id"], r["name"], r["hw"], [round(float(x[i]), 1), round(float(n[i]), 1)]))
 best = []
 for q in sorted(bad, key=lambda q: -q[0]):
