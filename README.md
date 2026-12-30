@@ -4,6 +4,8 @@ A first-person digital twin of the village of Stranda (Møre og Romsdal, Norway)
 
 The detailed area is six squares of 5.12 × 5.12 km that overlap: the village, Strandafjellet with the ski resort to the west, the valley to the south where Bygdavegen ends, and three along Dalevegen (Fv60) to the portal of Ljøtunnelen, which also hold the end of Fursetvegen (now Fv5922, the old Fv81). The marina has 54 boats of six kinds, and all of them can be driven anywhere on the fjord. In winter there is snow above the snow line: choose a month in the settings. Measured mountains and fjord continue to 41 × 41 km.
 
+**Play in the browser:** https://birkhol.github.io/Stranda-Simulator/ (first visit downloads a few hundred MB). Every push to `main` that changes the game publishes it again, see `.github/workflows/pages.yml`.
+
 ## Run
 
 Needs [Node.js](https://nodejs.org) 20.19 or newer and [Git LFS](https://git-lfs.com). The large map files are stored with Git LFS; without it the game cannot load the map (`git lfs pull` fetches them afterwards).
