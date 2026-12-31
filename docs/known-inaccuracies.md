@@ -46,7 +46,7 @@
 - **New outer areas** have almost no street photos, so ground and walls there use general textures and estimated colours.
 - **Trees.** The 2024 surface model misses leafless deciduous trees. The gap is filled with the 2015 laser survey, so trees felled between 2015 and 2024 can still stand away from the roads. Where road photos could check, 17 % of such canopy was gone and has been removed. Trees that grew after 2015 are mostly missing.
 - **Facades.** Photo walls are fewer than before (143 walls, earlier 183 buildings) because photos that did not fit the wall were rejected. The rest are aligned, but parts hidden by cars, trees or lamps are filled with plain wall colour, so some windows are missing or half visible. Shop interiors behind parked cars look blurred.
-- **White house by the shore** (Strandvegen, by Hagenesvegen): the sides facing north and the fjord are guesses; window sizes are read by eye from one picture. Other houses missing from OpenStreetMap are missing here too.
+- **House by the shore** (Strandvegen, by Hagenesvegen): sizes of windows, porch and deck are read by eye from pictures, and one bedroom window towards the fjord is a guess. Other houses missing from OpenStreetMap are missing here too.
 - **Buildings without photos** use a generic window layout. A local will notice this on side streets.
 - **Restaurant terrace:** size and position from photos, furniture and posters are estimates.
 - **Overhead lines** exist only at the south road, where poles were located in photos. The other streets have none; they are not in the open data.
