@@ -1,5 +1,5 @@
 import { CORE } from '../core/geo';
-import { inPark } from '../play/park'; import * as THREE from 'three';
+import { inPark } from '../play/park'; import { inShoreHouse } from './shorehouse'; import * as THREE from 'three';
 import { Tree } from '@dgreenheck/ez-tree';
 import { Heightfield } from './heightfield';
 import { bin } from '../core/assets';
@@ -29,7 +29,7 @@ export class Vegetation {
     out.h = bb.max.y - Math.max(bb.min.y, 0); out.r = Math.max(bb.max.x, bb.max.z, -bb.min.x, -bb.min.z); return out;
   }
   async load() {
-    { const a = new Float32Array(await bin('trees.bin')); let k = 0; for (let i = 0; i < a.length; i += 4) { if (inPark(a[i], -a[i + 1])) continue; if (k !== i) a.copyWithin(k, i, i + 4); k += 4; } this.data = a.slice(0, k); } this.n = this.data.length / 4; this.y = new Float32Array(this.n); this.s = new Uint8Array(this.n); this.hs = new Float32Array(this.n); const VAR: Record<number, number[]> = { 0: [0, 7, 8], 4: [4, 9, 10], 3: [3, 11] };
+    { const a = new Float32Array(await bin('trees.bin')); let k = 0; for (let i = 0; i < a.length; i += 4) { if (inPark(a[i], -a[i + 1]) || inShoreHouse(a[i], -a[i + 1])) continue; if (k !== i) a.copyWithin(k, i, i + 4); k += 4; } this.data = a.slice(0, k); } this.n = this.data.length / 4; this.y = new Float32Array(this.n); this.s = new Uint8Array(this.n); this.hs = new Float32Array(this.n); const VAR: Record<number, number[]> = { 0: [0, 7, 8], 4: [4, 9, 10], 3: [3, 11] };
     for (let i = 0; i < this.n; i++) { const x = this.data[i * 4], z = -this.data[i * 4 + 1]; this.y[i] = this.hf.at(x, z) - 0.12; this.hs[i] = (Math.abs(Math.round(x * 10) * 73 + Math.round(z * 10) * 191) % 9973) / 9.973; /* shape follows position, so a rebuild does not change it */ const ty = this.data[i * 4 + 3], va = VAR[ty], hh = this.data[i * 4 + 2]; this.s[i] = !va ? ty : ty === 3 ? va[Math.floor(this.rnd(i + 0.75) * 2)] : hh < 11 && this.rnd(i + 0.6) < 0.65 ? va[2] : va[Math.floor(this.rnd(i + 0.75) * 3)]; const k = Math.floor((x + CORE) / 32) * 4096 + Math.floor((z + CORE) / 32); let c = this.cells.get(k); if (!c) this.cells.set(k, (c = [])); c.push(i); }
     const lite = (o: any) => { const b = o.branch; for (const k of Object.keys(b.sections)) b.sections[k] = Math.max(3, Math.round(b.sections[k] * 0.4)); for (const k of Object.keys(b.segments)) b.segments[k] = 3; o.leaves.count = Math.max(3, Math.round(o.leaves.count * 0.4)); o.leaves.size *= 1.6; };
     const C = (r: number, g: number, b: number) => new THREE.Color(r, g, b);

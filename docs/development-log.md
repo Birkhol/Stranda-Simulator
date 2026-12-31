@@ -87,3 +87,4 @@ All dates 29 December 2026 (one long session).
 81. **Rails.** A box, a straight rail, a rainbow rail and a kinked rail in a line of their own beside the jumps, each with a small ramp. Tests slide every one of them, straight and sideways.
 82. **People and your car.** The car no longer stops dead against somebody. Slowly it nudges them aside; from about 7 km/h they are thrown as a loose body, lie still a few seconds, get up and walk back to the street. No blood. Four in ten adults see the car coming and step aside; children always do.
 83. **Visit counter.** GoatCounter in `index.html`; it does not count visits on localhost.
+84. **House by the shore** on Strandvegen, by Hagenesvegen. OpenStreetMap lacks it, so it was never built. Place, outline and heights come from the 2024 surface model, the look from a street picture supplied by the player. The tree and bushes the survey had put inside it are left out.
