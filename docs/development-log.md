@@ -85,3 +85,5 @@ All dates 29 December 2026 (one long session).
 79. **Spins.** A and D turn about four times as fast in the air. Let go early and the body straightens up; let go after a quarter turn and it carries on round until the skis point forwards. The turn is counted (180, 360, 540).
 80. **Arms on skis.** Double poling, pole plants, carving, tuck, balance in the air, drawn in for spins and flips, giving way on landing. A damped spring carries the hands from one position to the next, and the upper arms are now there too.
 81. **Rails.** A box, a straight rail, a rainbow rail and a kinked rail in a line of their own beside the jumps, each with a small ramp. Tests slide every one of them, straight and sideways.
+82. **People and your car.** The car no longer stops dead against somebody. Slowly it nudges them aside; from about 7 km/h they are thrown as a loose body, lie still a few seconds, get up and walk back to the street. No blood. Four in ten adults see the car coming and step aside; children always do.
+83. **Visit counter.** GoatCounter in `index.html`; it does not count visits on localhost.

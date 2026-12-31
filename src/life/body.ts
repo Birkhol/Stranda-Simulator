@@ -117,11 +117,11 @@ export const WALK = /* glsl */`
 attribute float aK,aJ; attribute vec4 aW,aP; varying float vK; varying vec3 vB;
 vec3 bend(vec3 p,float y,float z,float a){ float c=cos(a),s=sin(a); p.y-=y; p.z-=z; return vec3(p.x,p.y*c-p.z*s+y,p.y*s+p.z*c+z); }
 vec3 turnY(vec3 p,float a){ float c=cos(a),s=sin(a); return vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); }
-void gait(inout vec3 p,inout vec3 n){ float s=sign(aJ), L=abs(aJ), ph=aW.x+(s>0.?3.14159:0.), w=aW.y, sw=sin(ph), idle=1.-min(w,1.), y0=p.y;
+void gait(inout vec3 p,inout vec3 n){ float s=sign(aJ), L=abs(aJ), ph=aW.x+(s>0.?3.14159:0.), w=aW.y, sw=sin(ph), idle=1.-min(w,1.), y0=p.y, curl=floor(aW.z)*.01; /* aW.z: hundredths of a crouch, and the lean behind the point */
   if(abs(aK-11.)<.3&&aP.z<.5){ p=vec3(0.,1.2,0.); return; }
-  if(L>.5&&L<1.5){ float k=.04+w*(.12+.95*max(0.,sin(ph+1.25))*max(0.,cos(ph+.1)*.5+.6)), h=w*(sw*.46+.06), a=(1.-smoothstep(.44,.56,p.y))*-k, b=(1.-smoothstep(.86,.98,p.y))*h, f=(1.-smoothstep(.07,.12,p.y))*w*(-.35*max(0.,-sw)+.1); p=bend(p,.09,.02,f); n=bend(n,0.,0.,f); p=bend(p,.5,.02,a); n=bend(n,0.,0.,a); p=bend(p,.92,0.,b); n=bend(n,0.,0.,b); p.x+=idle*s*.012*(1.-smoothstep(0.,.8,y0)); }
+  if(L>.5&&L<1.5){ float k=.04+w*(.12+.95*max(0.,sin(ph+1.25))*max(0.,cos(ph+.1)*.5+.6))+curl*2.2, h=w*(sw*.46+.06)+curl*1.5, a=(1.-smoothstep(.44,.56,p.y))*-k, b=(1.-smoothstep(.86,.98,p.y))*h, f=(1.-smoothstep(.07,.12,p.y))*(w*(-.35*max(0.,-sw)+.1)+curl*.7); p=bend(p,.09,.02,f); n=bend(n,0.,0.,f); p=bend(p,.5,.02,a); n=bend(n,0.,0.,a); p=bend(p,.92,0.,b); n=bend(n,0.,0.,b); p.x+=idle*s*.012*(1.-smoothstep(0.,.8,y0)); }
   else if(L>1.5){ float ph1=s>0.?aP.z:0.; float el=mix(.2+w*(.28+.22*sin(ph+3.4)),1.75,ph1)*(1.-smoothstep(1.08,1.2,p.y)), h=mix(-sw*.40*w+.03+.025*sin(aP.w*.5+s),.42,ph1)*(1.-smoothstep(1.34,1.45,p.y)); p=bend(p,1.14,0.,el); n=bend(n,0.,0.,el); float in1=ph1*.55*(1.-smoothstep(1.08,1.2,y0)); p.x-=in1*max(0.,-p.z)*1.; p=bend(p,1.42,.008,h); n=bend(n,0.,0.,h); }
   else { float t=w*.06*sin(ph)*smoothstep(1.,1.4,p.y)*(1.-smoothstep(1.46,1.56,p.y)); p.z+=p.x*t; p.z*=1.+.012*sin(aP.w*1.6)*smoothstep(1.05,1.25,p.y)*(1.-smoothstep(1.35,1.45,p.y));
     float hd=smoothstep(1.465,1.56,p.y); if(hd>0.){ if(aW.w>.5&&aK!=2.&&aK<11.5){ p.x*=1.+.2*hd; p.z*=1.+.17*hd; p.y=1.5+(p.y-1.5)*(1.+.17*hd); } float a=aP.x*hd, b=-aP.y*hd; p.z-=.014; p=bend(p,1.56,0.,b); n=bend(n,0.,0.,b); p=turnY(p,a); n=turnY(n,a); p.z+=.014; p.y-=.02*hd; } }
-  p.y+=w*(.018*cos(2.*aW.x)-.014); p.x+=idle*.012*sin(aP.w*.31)*smoothstep(.1,1.,y0); float ln=aW.z*smoothstep(.8,1.6,p.y)*(p.y-.9); p.z-=ln; }
+  p.y+=w*(.018*cos(2.*aW.x)-.014); p.x+=idle*.012*sin(aP.w*.31)*smoothstep(.1,1.,y0); float ln=fract(aW.z)*smoothstep(.8,1.6,p.y)*(p.y-.9); p.z-=ln; }
 `;

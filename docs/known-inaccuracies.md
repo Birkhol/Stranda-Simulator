@@ -73,7 +73,7 @@
 - **Fursetbrua** lies in a bend, but its deck is modelled as a straight piece.
 - **Parked cars** stand on real parking places, but the cars themselves, their types and colours are invented.
 - **The twelve car types** are generic designs, not real models, and all interiors are alike. The mirrors show no picture.
-- **Traffic and people** are invented: how many, who they are, where they go. People do not enter buildings, cars do not park, and there are no animals. Drivers do not use indicators.
+- **Traffic and people** are invented: how many, who they are, where they go. People do not enter buildings, cars do not park, and there are no animals. Drivers do not use indicators. People hit by the player's car always get up unhurt.
 - **Fishing** is a game. Real rules (licences, seasons, protected salmon) are not modelled, and nothing says that these species are caught at these exact spots.
 - **The jumps and rails** beside Fursetheisa are made up. The resort's website lists a terrain park, but no source at hand says where it lies or what is in it. The slope under them is measured. A few saplings are left out there.
 - **Skiing** works anywhere above the snow line, but snow has no depth, so there is no loose snow to sink into.
