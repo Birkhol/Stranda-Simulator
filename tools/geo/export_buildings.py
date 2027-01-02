@@ -9,7 +9,9 @@ B = json.loads((DER / "buildings.json").read_text()); roads = json.loads((OUT / 
 RP = np.array([q for r in roads if r["hw"] not in ("path", "footway", "track") for q in r["p"]])
 h01 = lambda *k: (zlib.crc32(repr(k).encode()) & 0xffffff) / 0xffffff
 LANDMARKS = {460872919, 1548436137}      # modelled by hand in src/world/landmarks.ts: export collision only
-BYHAND = {948818907, 326553133}      # Kirstens butikk, src/world/kirstens.ts: brings its own collision
+BYHAND = {948818907, 326553133,      # kirstens.ts, spar.ts: these bring their own collision
+          948818966, 948818336, 948817317, 335538577, 335538579, 460872910, 948820350, 948818582, 1448344742, 948819771, 461126970, 948820488, 948816964, 948818814,      # esso.ts, schools.ts, grilstad.ts, svemorka.ts, roalden.ts, garden.ts
+          948816966}      # at the end of Bygdavegen: still on the map, but pulled down by the time of the 2024 surface model
 KIND = ["photo", "wall", "roof", "trim"]; CH = 256
 class Mesh:
     def __init__(s): s.p, s.n, s.u, s.c, s.i, s.k = [], [], [], [], [], 0

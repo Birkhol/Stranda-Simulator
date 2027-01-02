@@ -146,6 +146,7 @@ def bed():
     say("road beds levelled", tot, "m; largest", sorted(worst, key=lambda k: -k[0])[:8])
 bed(); np.save(DER / "hc_raw.npy", hgt)
 if QUAY is not None: F.append(QUAY)
+import places; A += places.local(AREA, places.ASPHALT); G += places.local(AREA, places.GRAVEL)
 B = buildings(); bt = STRtree([b[2] for b in B]); gar = 0
 for e in EL:
     tg = tags(e)

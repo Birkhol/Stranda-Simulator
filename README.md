@@ -43,7 +43,7 @@ Needs a desktop browser with WebGL2 and a dedicated graphics card for High and a
 
 | Path | Content |
 |---|---|
-| `src/world` | terrain, buildings, vegetation, water, river, bridges, walls, quay, landmarks, street objects. Built by hand from photos: `quay.ts`, `ferry.ts`, `stadium.ts` (Mona), `kirstens.ts`, `pier.ts`, `spar.ts`, `shorehouse.ts`, all on the helper `kit.ts` |
+| `src/world` | terrain, buildings, vegetation, water, river, bridges, walls, quay, landmarks, street objects. Built by hand from photos: `quay.ts`, `ferry.ts`, `stadium.ts` (Mona), `kirstens.ts`, `pier.ts`, `spar.ts`, `shorehouse.ts`, all on the helper `kit.ts`; and `esso.ts`, `schools.ts`, `svemorka.ts`, `grilstad.ts`, `garden.ts`, `roalden.ts` on the larger helper `block.ts`, gathered in `places.ts` |
 | `src/env`, `src/render` | sun position, sky, weather, shadows, post-processing |
 | `src/world/lifts.ts` | ski lifts, stations and moving cabins |
 | `src/vehicle/carModel.ts` | the twelve car types (`SPECS`): size, weight, engine, share among parked cars; bodies are shaped in `carBody.ts` |

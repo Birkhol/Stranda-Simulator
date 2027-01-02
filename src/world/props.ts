@@ -25,7 +25,8 @@ export class Props {
         for (let u = 0; u < L - 1e-3; ) { const cyc = on + gap, ph = gap ? s % cyc : 0, ink = !gap || ph < on, e = Math.max(0.01, Math.min(L - u, gap ? (ink ? on - ph : cyc - ph) : 2, 2)); if (ink) quad(at(u, off - w / 2), at(u + e, off - w / 2), at(u + e, off + w / 2), at(u, off + w / 2), col); u += e; s += e; }
       }
     };
-    for (const l of D.lines) { if (/Kantlinje/.test(l.t)) continue; /* edge lines come from lines.json */ const c = l.c === 'Gul' ? Y : W; if (/Dobbel/.test(l.t)) { ribbon(l.l, 0.11, 0.1, 1, 0, c); ribbon(l.l, -0.11, 0.1, 1, 0, c); } else if (/Varsel/.test(l.t)) ribbon(l.l, 0, 0.1, 9, 3, c); else ribbon(l.l, 0, 0.1, 1, /stiplet/.test(l.t) ? 1 : 0, c); }
+    const mid = this.lines.filter((l) => !l.z && l.c !== 'w').flatMap((l) => l.l), cell = new Set(mid.flatMap((p, i) => { const q = mid[i + 1] ?? p, L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = L > 60 ? 0 : Math.ceil(L / 2); return Array.from({ length: n + 1 }, (_, k) => `${Math.round((p[0] + ((q[0] - p[0]) * k) / (n || 1)) / 3)}_${Math.round((p[1] + ((q[1] - p[1]) * k) / (n || 1)) / 3)}`); })), twice = (l: P2[]) => { const c = l[l.length >> 1], i = Math.round(c[0] / 3), j = Math.round(c[1] / 3); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (cell.has(`${i + a}_${j + b}`)) return true; return false; };
+    for (const l of D.lines) { if (/Kantlinje/.test(l.t) || (l.c === 'Gul' && twice(l.l))) continue; /* edge lines come from lines.json */ const c = l.c === 'Gul' ? Y : W; if (/Dobbel/.test(l.t)) { ribbon(l.l, 0.11, 0.1, 1, 0, c); ribbon(l.l, -0.11, 0.1, 1, 0, c); } else if (/Varsel/.test(l.t)) ribbon(l.l, 0, 0.1, 9, 3, c); else ribbon(l.l, 0, 0.1, 1, /stiplet/.test(l.t) ? 1 : 0, c); }
     // one smooth line per road for the yellow centre line and the white edge lines, plus straightened zebra crossings (tools/geo/build_lines.py)
     for (const l of this.lines) if (l.z) for (const q of l.z) quad(q[0], q[1], q[2], q[3], W); else ribbon(l.l, 0, 0.1, l.on, l.gap, l.c === 'w' ? W : Y, l.ph);
     const drawn = this.lines.filter((l) => l.z).map((l) => l.z![0][0]);
@@ -35,10 +36,10 @@ export class Props {
       const at = (u: number, v: number): P2 => [r.x + r.tx * u + r.tn * v, r.n + r.tn * u - r.tx * v], h = (a1 - a0) / 2; for (let v = b0 + 0.25; v < b1 - 0.4; v += 1) for (const u of [a0, a0 + h]) quad(at(u, v), at(u + h, v), at(u + h, v + 0.5), at(u, v + 0.5), W);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(V.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    // drawn only where the street photo (which already shows the real markings) has no coverage
+    // drawn everywhere: the road surface itself carries no photographed paint
     const m = patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'paint', (s) => {
-      Object.assign(s.uniforms, { tPhoto: this.t.uni.tPhoto, uPB: this.t.uni.uPB }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position.xz;' + LIFT);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + SNOW + 'varying vec2 vP; uniform sampler2D tPhoto; uniform vec3 uPB; uniform float uWet; float q21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float qn(vec2 p){ vec2 i=floor(p),f=fract(p); return mix(mix(q21(i),q21(i+vec2(1,0)),f.x),mix(q21(i+vec2(0,1)),q21(i+vec2(1,1)),f.x),f.y); }').replace('#include <color_fragment>', '#include <color_fragment>\n vec2 e=vec2(vP.x-uPB.x,vP.y+uPB.y); float ph=max(abs(e.x),abs(e.y))<uPB.z-1. ? texture2D(tPhoto,(e+uPB.z)/(2.*uPB.z)).a : 0.; diffuseColor.a=(1.-smoothstep(.3,.6,ph))*(.55+.45*smoothstep(.25,.55,qn(vP*9.)*.6+qn(vP*1.3)*.5)); if(vFogRay.y+cameraPosition.y>uSnow.x-uSnow.y) diffuseColor.a*=1.-.75*snowAt(vFogRay+cameraPosition)*smoothstep(.3,.6,qn(vP*.8)*.6+qn(vP*3.)*.4); if(diffuseColor.a<.02) discard; diffuseColor.rgb*=mix(1.,.8,uWet);'); });
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position.xz;' + LIFT);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + SNOW + 'varying vec2 vP; uniform float uWet; float q21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float qn(vec2 p){ vec2 i=floor(p),f=fract(p); return mix(mix(q21(i),q21(i+vec2(1,0)),f.x),mix(q21(i+vec2(0,1)),q21(i+vec2(1,1)),f.x),f.y); }').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a=(.55+.45*smoothstep(.25,.55,qn(vP*9.)*.6+qn(vP*1.3)*.5)); if(vFogRay.y+cameraPosition.y>uSnow.x-uSnow.y) diffuseColor.a*=1.-.75*snowAt(vFogRay+cameraPosition)*smoothstep(.3,.6,qn(vP*.8)*.6+qn(vP*3.)*.4); if(diffuseColor.a<.02) discard; diffuseColor.rgb*=mix(1.,.8,uWet);'); });
     const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; this.group.add(o);
   }
   private kerbs() {
@@ -65,8 +66,8 @@ export class Props {
     this.group.add(...mergeStatic(this.group.children.filter((o) => !was.has(o))));
   }
   private parked() {
-    const put = (x: number, n: number, yaw: number, k: number) => { const z = -n, y = this.hf.top(x, z), nn = this.hf.normal(x, z, undefined, 2); if (nn.y < 0.97 || y < 1) return; this.solidCar(this.cars.add(x, y, z, yaw, nn, k)); };
-    this.data.bays.forEach((b: number[], i: number) => put(b[0], b[1], b[2] - Math.PI / 2, i));
+    const put = (x: number, n: number, yaw: number, k: number, deck?: number) => { const z = -n, y = deck ?? this.hf.top(x, z), nn = deck === undefined ? this.hf.normal(x, z, undefined, 2) : new THREE.Vector3(0, 1, 0); if (nn.y < 0.97 || y < 1) return; this.solidCar(this.cars.add(x, y, z, yaw, nn, k)); };
+    this.data.bays.forEach((b: number[], i: number) => put(b[0], b[1], b[2] - Math.PI / 2, i, b[3])); // the fourth number is the height of a car deck
     this.b.garages.forEach(([gx, gn, ga], i) => { const h = Math.sin(gx * 12.9898 + gn * 4.1414) * 43758.5453, f = h - Math.floor(h), c = Math.cos(ga), s = Math.sin(ga), x = gx + c * 3.9, n = gn + s * 3.9; if (f > 0.34) return; const r = this.obj.nearestRoad(x, n, 14); if (r && r.d < r.r.w / 2 + 2.2) return; if (this.cars.list.some((q) => Math.hypot(q.p.x - x, q.p.z + n) < 5) || Math.abs(this.hf.top(x, -n) - this.hf.top(gx + c, -(gn + s))) > 0.9 || this.inside(x, n) || this.inside(x + c * 1.9, n + s * 1.9)) return; put(x, n, ga - Math.PI / 2 + (f < 0.1 ? Math.PI : 0), i + 999); });
     this.cars.build();
   }

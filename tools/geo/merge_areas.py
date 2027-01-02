@@ -48,6 +48,7 @@ for k in J:
         if l.get("z"): L += [{**l, "z": [[mv(k, p) for p in q] for q in l["z"]]}] if mine(k, *mv(k, l["z"][0][0])[:2]) else []; continue
         P = l["l"]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(np.array(P)[:, :2], axis=0).T))] if len(P) > 1 else [0]
         for q in clip(k, P): i = min(range(len(P)), key=lambda i: abs(P[i][0] + OFF[k][0] - q[0][0]) + abs(P[i][1] + OFF[k][1] - q[0][1])); cyc = l["on"] + l["gap"]; L.append({**l, "l": q, "ph": round((l["ph"] - s[i]) % cyc, 2) if i and l["gap"] else l["ph"]})
+zc = lambda l: np.mean([p for q in l["z"] for p in q], 0); ZL = sorted([l for l in L if l.get("z")], key=lambda l: -len(l["z"])); dup = [b for i, b in enumerate(ZL) if any(np.hypot(*(zc(a) - zc(b))) < 7 for a in ZL[:i])]; L = [l for l in L if not any(l is d for d in dup)]; print("zebra crossings found twice, one kept:", len(dup))
 L = [l for l in L if not buried(*(l["l"][len(l["l"])//2] if "l" in l and l["l"] else l["z"][0][0])[:2])]
 write("lines", L)
 O = {}
@@ -126,6 +127,7 @@ for key in J["core"]["props"]:
             if key == "bays": q = mv(k, o); P[key] += [q] if mine(k, *q[:2]) else []
             elif key == "ferry": P[key] += [o] if k == "core" else []
             else: q = [mv(k, p) for p in o]; P[key] += [q] if mine(k, *(float(np.mean([p[j] for p in q])) for j in (0, 1))) else []
+import places; P["bays"] += places.BAYS
 write("props", P)
 W = []
 for k in J:
@@ -167,6 +169,8 @@ for a_, t in enumerate(T):
 print("trees moved off the road edge", moved, "removed", gone)
 NOT = [(-1151.5, -7.5)]      # the surface model has something standing in the junction Storgata / Hevsdalsvegen that is no tree (reported by a local)
 T = [t[np.all([np.hypot(t[:, 0]-a, t[:, 1]-b) > 1.5 for a, b in NOT], 0)] for t in T]
+import places; from shapely import contains_xy as _in
+for q_ in places.CLEAR: T = [t[~_in(Polygon(q_), t[:, 0], t[:, 1])] for t in T]
 t = np.concatenate(T); t = t[np.lexsort((t[:, 0] // 512, t[:, 1] // 512))]; t.astype("<f4").tofile(PUB / "trees.bin")
 V, I, nv = [], [], 0
 for k in J:

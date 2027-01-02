@@ -79,3 +79,8 @@
 - **The jumps and rails** beside Fursetheisa are made up. The resort's website lists a terrain park, but no source at hand says where it lies or what is in it. The slope under them is measured. A few saplings are left out there.
 - **Skiing** works anywhere above the snow line, but snow has no depth, so there is no loose snow to sink into.
 - **Hardware:** tested on one computer only (RTX 5070 Ti). Other graphics cards and browsers other than Chromium are untested.
+- **Esso, the schools, Svemorka, Grilstad, the Bygdavegen garden and Roaldspaviljongen:** outlines and roof heights are measured. Sides that no picture shows, window counts, small fittings, parked cars and the exact spots of statues and shrubs in the garden are estimates. Signs are simple drawings, not the real logos.
+- **Norsk Sjømat** is placed at Svemorka 4 because the building there matches the picture. The company register gives Svemorka 26. The sign block follows the picture and is taller than measured.
+- **Storelva above Osbrua:** the course is mapped, but its 8 m width is an estimate for the stretch without a water outline.
+- **Asphalt** is the same everywhere, so real patches and repairs no longer show.
+- **The ferry** cannot be boarded by traffic or walkers. The player can still walk on to it.

@@ -3,7 +3,7 @@ Measured roofs stay where they are. The ground is lowered (never raised): right 
 and under the building it stays below the floor of the roof space. The new shape of the bank is estimated; the roof and the ground beyond it are measured.
 Reads stage "river", writes stage "pads", publishes height_core.webp, and refreshes the wall base heights in buildings.json."""
 import sys; sys.path.insert(0, __file__.rsplit("build_pads.py", 1)[0])
-import json, math, cv2, stage, numpy as np
+import json, math, cv2, stage, places, numpy as np
 from config import *
 from shapely.geometry import Polygon
 from shapely import contains_xy
@@ -35,7 +35,7 @@ if __name__ == "__main__":
         ins = contains_xy(poly, X, Y); lim = np.where(ins, np.minimum(lim, low - .45), lim); m = z > lim
         if m.any(): n_ += 1; z[m] = lim[m]
     d = Z0 - Z; e = d > .01; Z = np.where(e & sdf & (d < .25), Z0, Z)
-    stage.put("pads", Z); stage.publish(Z); after = sunk(Z); d = Z0 - Z
+    places.level(AREA, Z); stage.put("pads", Z); stage.publish(Z); after = sunk(Z); d = Z0 - Z
     for b in B:
         for w in b["walls"]:
             a, c = np.array(w["a"]), np.array(w["b"]); L = w["L"]; q = (c-a)/L; s = np.linspace(0, L, max(2, int(math.ceil(L/.5))+1)); p = a + s[:, None]*q; o = p + np.array([q[1], -q[0]])*.35; g = stage.at(Z, o[:, 0], o[:, 1]); h = np.minimum(g, stage.at(Z, p[:, 0], p[:, 1])); w["gp"], w["g"], w["gm"] = [round(float(v), 3) for v in g], round(float(h.min()), 3), round(float(h.mean()), 3)

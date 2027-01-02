@@ -36,6 +36,13 @@ for e in osm.EL:
     for q in (g.geoms if hasattr(g, "geoms") else [g]):
         if q.geom_type != "LineString" or q.length < 6: continue
         w = WID.get(t.get("name"), 4 if t["waterway"] == "river" else 1.5); c = np.array(q.coords); mid = np.array([q.interpolate(v, normalized=True).coords[0] for v in np.linspace(.05, .95, 19)]); ins = np.mean([A[int(np.clip(C-n, 0, N-1)), int(np.clip(x+C, 0, N-1))] > 0 for x, n in mid])
+        if ins > .5 and t.get("name"):      # the outline of a mapped river can have gaps (Storelva above Osbrua: 1.1 km): there it is treated like a stream with a line only
+            d1 = np.arange(0, q.length, 1.); u_ = np.array([q.interpolate(v).coords[0] for v in d1]); dry = np.array([A[int(np.clip(C-n, 0, N-1)), int(np.clip(x+C, 0, N-1))] == 0 and stage.at(Z, x, n)[0] > .6 for x, n in u_]); e_ = np.flatnonzero(np.diff(np.r_[0, dry.astype(int), 0]))
+            runs_ = [(i0, i1) for i0, i1 in zip(e_[::2], e_[1::2]) if i1 - i0 >= 6]
+            for i0, i1 in runs_:
+                g_ = u_[max(i0-4, 0):i1+4]; c3, sh3 = snap(g_); f_ = np.clip(np.minimum(np.arange(len(c3)), np.arange(len(c3))[::-1])/12, 0, 1)[:, None]; r_ = np.array([LineString(g_).interpolate(v, normalized=True).coords[0] for v in np.linspace(0, 1, len(c3))]); L.append(dict(p=r_*(1-f_) + c3*f_, w=w, name=t["name"], poly=False, gap=True)); print(f"{t['name']:14s} gap in the outline closed: {i1-i0} m at {g_[0].round().tolist()}, moved sideways p95 {np.percentile(sh3, 95):.1f} m")
+            if runs_:      # the mapped parts in between stay as they were, each as a line of its own
+                cut_ = [0] + [v for r_ in runs_ for v in r_] + [len(u_)]; [L.append(dict(p=u_[a_:b_], w=w, name=t["name"], poly=True)) for a_, b_ in zip(cut_[::2], cut_[1::2]) if b_ - a_ > 5]; print(f"{t['name']:14s} {q.length:6.0f} m, in {len(runs_)+1} mapped parts"); continue
         c2, sh = (np.array([q.interpolate(v).coords[0] for v in np.arange(0, q.length, 1.)]), np.zeros(1)) if ins > .5 else snap(c); L.append(dict(p=c2, w=w, name=t.get("name"), poly=ins > .5)); print(f"{t.get('name') or t['waterway']:14s} {q.length:6.0f} m, width {'mapped' if ins > .5 else w}, moved sideways p50/p95 {np.percentile(sh, 50):.1f}/{np.percentile(sh, 95):.1f} m")
 M = A.copy(); wl = np.zeros((N, N), np.uint8)
 for l in L:
