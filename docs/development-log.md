@@ -97,3 +97,4 @@ All dates 29 December 2026 (one long session).
 91. **Crossings closer than 7 m** to each other are merged, which removes the double stripes at Esso. Fewer people walk on small roads.
 92. **Deck stairs** of the house by the shore now reach the ground.
 93. **Places rebuilt after the player's pictures:** Esso, Stranda ungdomsskule, Strandahallen, Stranda vidaregåande, the gravel pitch, Norsk Sjømat and Orkla in Svemorka, Grilstad, the garden at the end of Bygdavegen and Roaldspaviljongen. Outlines come from OpenStreetMap and heights from the 2024 surface model. `tools/geo/places.py` holds their ground surfaces, cleared trees and parked cars.
+94. **Junction at Esso.** Street photos smeared over the verges, mound and traffic island are left out within about 70 m; mapped grass shows instead.
