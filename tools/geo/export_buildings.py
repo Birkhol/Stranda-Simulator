@@ -10,7 +10,7 @@ RP = np.array([q for r in roads if r["hw"] not in ("path", "footway", "track") f
 h01 = lambda *k: (zlib.crc32(repr(k).encode()) & 0xffffff) / 0xffffff
 LANDMARKS = {460872919, 1548436137}      # modelled by hand in src/world/landmarks.ts: export collision only
 BYHAND = {948818907, 326553133,      # kirstens.ts, spar.ts: these bring their own collision
-          948818966, 948818336, 948817317, 335538577, 335538579, 460872910, 948820350, 948818582, 1448344742, 948819771, 461126970, 948820488, 948816964, 948818814,      # esso.ts, schools.ts, grilstad.ts, svemorka.ts, roalden.ts, garden.ts
+          948818966, 948818336, 948817317, 335538577, 335538579, 460872910, 948820350, 948818582, 1448344742, 948819771, 461126970, 948820488, 948816964, 948818814, 948818229,      # esso.ts, schools.ts, grilstad.ts, svemorka.ts, roalden.ts, garden.ts
           948816966}      # at the end of Bygdavegen: still on the map, but pulled down by the time of the 2024 surface model
 KIND = ["photo", "wall", "roof", "trim"]; CH = 256
 class Mesh:
@@ -251,5 +251,5 @@ for k, m in sorted(M.items(), key=lambda q: str(q[0])):
     if m.k: idx.append(dict(cx=k[0], cn=k[1], kind=k[2], page=k[3] if len(k) > 3 else 0, **dump(m)))
 cols = [dict(cx=k[0], cn=k[1], v=int(m.k), i=int(sum(len(t) for t in m.i)*3), po=put(np.concatenate(m.p).astype("<f4")), io=put(np.concatenate(m.i).astype("<u4"))) for k, m in COL.items()]
 wins = [dict(cx=k[0], cn=k[1], n=len(v), o=put(np.array(v, "<f4"))) for k, v in WIN.items()]
-(OUT / "buildings.bin").write_bytes(buf); (OUT / "buildings.json").write_text(json.dumps(dict(chunk=CH, meshes=idx, colliders=cols, windows=wins, pages=len(list(FAC.glob("page_*.webp"))), info=[dict(id=b["id"], t=b["ty"], n=b["name"], c=b["c"], s=b["src"], a=round(b["area"])) for b in B]), separators=(",", ":")))
+(OUT / "buildings.bin").write_bytes(buf); (OUT / "buildings.json").write_text(json.dumps(dict(chunk=CH, meshes=idx, colliders=cols, windows=wins, pages=1+max(m.get("page", 0) for m in idx), info=[dict(id=b["id"], t=b["ty"], n=b["name"], c=b["c"], s=b["src"], a=round(b["area"])) for b in B]), separators=(",", ":")))
 print(f"{len(buf)/1e6:.1f} MB", dict(stat), "tris", sum(q["i"] for q in idx)//3, "windows", sum(q["n"] for q in wins))

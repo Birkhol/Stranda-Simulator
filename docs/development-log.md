@@ -98,3 +98,9 @@ All dates 29 December 2026 (one long session).
 92. **Deck stairs** of the house by the shore now reach the ground.
 93. **Places rebuilt after the player's pictures:** Esso, Stranda ungdomsskule, Strandahallen, Stranda vidaregåande, the gravel pitch, Norsk Sjømat and Orkla in Svemorka, Grilstad, the garden at the end of Bygdavegen and Roaldspaviljongen. Outlines come from OpenStreetMap and heights from the 2024 surface model. `tools/geo/places.py` holds their ground surfaces, cleared trees and parked cars.
 94. **Junction at Esso.** Street photos smeared over the verges, mound and traffic island are left out within about 70 m; mapped grass shows instead.
+95. **Flicker in hand-built places.** Two materials in the same plane flickered, most of all inside the house by the shore and on its door frames. `kit.ts` now swells each material by a hair more (0.2 mm) than the one before it. Polygon offset was tried first and dropped: with a reversed float depth buffer it grows out of hand on large faces close to the camera. `tools/zfight.mjs --views` checks chosen viewpoints.
+96. **Guard rails.** The import joins rails whose ends nearly meet (22), drops rails the survey has twice (12) and opens them where a drive or side road comes out (11).
+97. **Stranda ungdomsskule.** The tower stands by itself in brick all over; the front has new windows and colour fields. The stairwell along the front and the sunken lane beside Strandahallen come from the 2024 survey. The glass link between the two, its porch and canopy, and the paved yard follow the player's pictures.
+98. **Tegane 10** is built by hand (`tegane.ts`).
+99. **Traffic.** A car that has waited long no longer drives through the one in front, and no car moves into another. 15 simulated minutes in three places gave one touch of 13 cm.
+100. **Facade pages** of the other areas are no longer counted as the village's own, which had made the import store them twice.

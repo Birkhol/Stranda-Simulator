@@ -1,11 +1,11 @@
 // Finds z-fighting. A frozen frame is drawn again with slightly different near planes, which changes nothing but the rounding of depth: only surfaces that lie in the same place can change.
-// usage: node tools/zfight.mjs outDir [--part 0/2 --preset high --n 48 --url ...]   writes report_<part>.json and overlays of the worst views
+// usage: node tools/zfight.mjs outDir [--views file.json --part 0/2 --preset high --n 48 --url ...]   writes report_<part>.json and overlays of the worst views
 import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path';
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; }, out = a[0], [pi, pn] = opt('part', '0/1').split('/').map(Number), W = 1280, H = 720; fs.mkdirSync(out, { recursive: true }); const t0 = Date.now();
 const b = await chromium.launch({ channel: 'chromium-headless-shell', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu'] });
 const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => console.log('PAGE', String(e).slice(0, 300)));
 await p.goto(`${opt('url', 'http://localhost:5180')}/?shot&preset=${opt('preset', 'high')}`); await p.waitForFunction(() => window.game?.ready, null, { timeout: 60000 });
-const ref = JSON.parse(fs.readFileSync('validation/refs/views.json', 'utf8')).map((v) => ({ ...v }));
+const ref = JSON.parse(fs.readFileSync(opt('views', 'validation/refs/views.json'), 'utf8')).map((v) => ({ ...v }));
 const cx = +opt('cx', 0), cn = +opt('cn', 0);      // centre of the road views: --cx -5400 --cn -1800 is the ski resort
 const views = await p.evaluate(({ ref, n, cx, cn }) => {
   const g = window.game, V = ref.map((v) => ({ ...v, k: 'ref' })), R = g.play.obj.roads, pts = []; let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);

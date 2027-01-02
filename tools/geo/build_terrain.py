@@ -147,7 +147,7 @@ def bed():
 bed(); np.save(DER / "hc_raw.npy", hgt)
 if QUAY is not None: F.append(QUAY)
 import places; A += places.local(AREA, places.ASPHALT); G += places.local(AREA, places.GRAVEL)
-B = buildings(); bt = STRtree([b[2] for b in B]); gar = 0
+B = buildings(); bt = STRtree([b[2] for b in B]); gar = 0; drives = []
 for e in EL:
     tg = tags(e)
     if tg.get("amenity") == "parking" and e["type"] != "node": A += rings(e)
@@ -159,7 +159,10 @@ for oid, tg, q in B:       # driveways are not mapped: estimated straight link g
     c = q.centroid; l = rl[rt.nearest(c)]; d = l.distance(c)
     if 4 < d < 32:
         s = LineString([c, l.interpolate(l.project(c))]); 
-        if all(B[k][0] == oid or not B[k][2].intersects(s) for k in bt.query(s)): (A if (oid % 10) < 6 else G).append(s.buffer(min(2.6, math.sqrt(q.area)/2 - .3), cap_style=2)); gar += 1
+        if all(B[k][0] == oid or not B[k][2].intersects(s) for k in bt.query(s)): (A if (oid % 10) < 6 else G).append(s.buffer(min(2.6, math.sqrt(q.area)/2 - .3), cap_style=2)); gar += 1; drives.append([[round(float(v), 2) for v in p] for p in s.coords])
+(DER / "drives.json").write_text(json.dumps(drives))      # merge_areas.py opens the guard rails for them
+import os
+if os.environ.get("DRIVES_ONLY"): raise SystemExit(0)
 say("roads", len(roads), collections.Counter(r["ws"] for r in roads), "driveways est", gar)
 def sdf(shapes, s=4, lim=4.0):
     """Signed distance to shape edges (metres, + inside) at 1 m, computed from a 0.25 m raster in overlapping quadrants."""

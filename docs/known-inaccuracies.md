@@ -80,6 +80,9 @@
 - **Skiing** works anywhere above the snow line, but snow has no depth, so there is no loose snow to sink into.
 - **Hardware:** tested on one computer only (RTX 5070 Ti). Other graphics cards and browsers other than Chromium are untested.
 - **Esso, the schools, Svemorka, Grilstad, the Bygdavegen garden and Roaldspaviljongen:** outlines and roof heights are measured. Sides that no picture shows, window counts, small fittings, parked cars and the exact spots of statues and shrubs in the garden are estimates. Signs are simple drawings, not the real logos.
+- **Tegane 10:** outline, roof heights and terrace edge are measured. Window sizes, the back, the fence's exact line and the porch's details are read by eye or guessed. The garages behind it are still the automatic ones.
+- **Stairwell and link at Stranda ungdomsskule:** depth, width and place are measured. The steps, basement door, railings and canopy details are estimates.
+- **Guard rails at drives:** many drives are themselves estimated (straight from garage to road), so some openings may be in the wrong place.
 - **Norsk Sjømat** is placed at Svemorka 4 because the building there matches the picture. The company register gives Svemorka 26. The sign block follows the picture and is taller than measured.
 - **Storelva above Osbrua:** the course is mapped, but its 8 m width is an estimate for the stretch without a water outline.
 - **Asphalt** is the same everywhere, so real patches and repairs no longer show.

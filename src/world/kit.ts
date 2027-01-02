@@ -25,9 +25,17 @@ export class Kit {
   }
   protected add(g: THREE.BufferGeometry, mt: THREE.Material) { this.extra.push([g.index ? g.toNonIndexed() : g, mt]); }
   protected text(w: number, h: number, bg: string, draw: (x: CanvasRenderingContext2D) => void) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; x.fillStyle = bg; x.fillRect(0, 0, w, h); draw(x); return c; }
+  private rank = 0;
+  /** Where faces of two materials share a plane they flicker. So every material is swollen by a hair more than the one used before it (0.2 mm, or as little as coordinates this far from the origin can hold): later details lie in front. Corners move as one, so nothing opens up. */
+  private swell(g: THREE.BufferGeometry, k: number) {
+    const P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, at = new Map<string, number[][]>(), key = (i: number) => P.getX(i) + ',' + P.getY(i) + ',' + P.getZ(i); if (!P.count) return g;
+    const e = k * Math.max(2e-4, 1.2 * 2 ** (Math.floor(Math.log2(Math.max(Math.abs(P.getX(0)), Math.abs(P.getY(0)), Math.abs(P.getZ(0)), 1))) - 23)), K: string[] = [];
+    for (let i = 0; i < P.count; i++) { const n = [N.getX(i), N.getY(i), N.getZ(i)], q = key(i), l = at.get(q); K.push(q); if (!l) at.set(q, [n]); else if (!l.some((m) => m[0] * n[0] + m[1] * n[1] + m[2] * n[2] > 0.9)) l.push(n); }
+    for (let i = 0; i < P.count; i++) { const d = at.get(K[i])!.reduce((a, n) => [a[0] + n[0], a[1] + n[1], a[2] + n[2]], [0, 0, 0]); P.setXYZ(i, P.getX(i) + d[0] * e, P.getY(i) + d[1] * e, P.getZ(i) + d[2] * e); } return g;
+  }
   /** Merge everything made so far into one mesh per material. */
   protected flush(name: string) {
-    const by = new Map<THREE.Material, THREE.BufferGeometry[]>(); for (const [k, q] of this.M) by.set(k, [q.geo()]); for (const [g, k] of this.extra) { const l = by.get(k); if (l) l.push(g); else by.set(k, [g]); } for (const [k, l] of by) { const o = new THREE.Mesh(l.length > 1 ? mergeGeo(l) : l[0], k); o.castShadow = o.receiveShadow = true; o.name = name; this.group.add(o); }
+    const by = new Map<THREE.Material, THREE.BufferGeometry[]>(); for (const [k, q] of this.M) by.set(k, [this.swell(q.geo(), this.rank++)]); for (const [g, k] of this.extra) { const l = by.get(k); if (l) l.push(g); else by.set(k, [g]); } for (const [k, l] of by) { const o = new THREE.Mesh(l.length > 1 ? mergeGeo(l) : l[0], k); o.castShadow = o.receiveShadow = true; o.name = name; this.group.add(o); }
     this.M.clear(); this.extra = [];
   }
 }

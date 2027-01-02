@@ -113,6 +113,44 @@ def smooth_rail(l):
         else: j.append(o)
     return [[[r2(a), r2(b)] for a, b in o] for o in j if len(o) > 1]
 nr = [o for o in O["rails"] for _ in (0,)]; O["rails"] = [{**o, "l": l} for o in nr for l in (smooth_rail(o["l"]) if not len(_bt.query(Point(*o["l"][len(o["l"])//2][:2]), predicate="dwithin", distance=4)) else [o["l"]])]
+# ends of two rails that all but meet are joined with a smooth bend; a rail the survey has twice is kept once; and where a drive or side road comes out, the rail is open
+def _tidy(rails):
+    L = [dict(o, l=np.array([p[:2] for p in o["l"]], float)) for o in rails]; keep = []
+    for o in sorted(L, key=lambda o: -len(o["l"])):
+        g = LineString(o["l"]); 
+        if g.length > 4 and any(q["g"].distance(g) < 2.6 and np.mean([q["g"].distance(Point(*p)) < 2.6 for p in o["l"]]) > .9 for q in keep if q["g"].distance(g) < 3): continue
+        keep.append(dict(o, g=g))
+    n2 = len(L) - len(keep); L = [{k: v for k, v in o.items() if k != "g"} for o in keep]; nj = 0; again = True
+    while again:
+        again = False; E = [(i, s, o["l"][0 if s else -1]) for i, o in enumerate(L) for s in (0, 1)]
+        for a in range(len(E)):
+            for b in range(a+1, len(E)):
+                (i, s, p), (j, t, q) = E[a], E[b]; d = np.hypot(*(p-q))
+                if i == j or not .15 < d < 4.5 or len(L[i]["l"]) < 4 or len(L[j]["l"]) < 4: continue
+                A = L[i]["l"][::-1] if s else L[i]["l"]; B = L[j]["l"] if t else L[j]["l"][::-1]; k = lambda v: v/max(np.hypot(*v), 1e-6); da, db = k(A[-2]-A[-4]), k(B[3]-B[1])      # away from the very ends, which are often bent
+                if da @ db < .55 or (B[1]-A[-2]) @ da < 0: continue
+                P0, P1 = A[-2], B[2] if d < 3 else B[1]; r = np.hypot(*(P1-P0)); u = np.linspace(0, 1, max(int(r/.9), 3)+1)[1:-1, None]; m = (1-u)**3*P0 + 3*(1-u)**2*u*(P0+da*r*.35) + 3*(1-u)*u*u*(P1-db*r*.35) + u**3*P1
+                L[i] = dict(L[i], l=np.r_[A[:-1], m, B[2 if d < 3 else 1:]]); L.pop(j); nj += 1; again = True; break
+            if again: break
+    minor = [r for r in R if r["hw"] in ("service", "driveway", "residential", "unclassified", "track") and not r.get("br")]
+    for k in J:
+        f = ROOT / ("data/derived" if k == "core" else f"data/derived_{k}") / "drives.json"
+        if f.exists(): minor += [dict(p=[mv(k, p) for p in l], w=4.4) for l in json.loads(f.read_text())]
+        else: print("no drives known in", k)
+    mg = [LineString([q[:2] for q in r["p"]]) for r in minor]; mt = _S(mg); out = []; nc = 0
+    for o in L:
+        g = LineString(o["l"]); cut = []
+        for i in mt.query(g, predicate="intersects"):
+            X = g.intersection(mg[i])
+            for c in getattr(X, "geoms", [X]):
+                if c.geom_type != "Point" or min(c.distance(Point(*mg[i].coords[0])), c.distance(Point(*mg[i].coords[-1]))) > 14 or len(_bt.query(c, predicate="dwithin", distance=5)): continue
+                h = lambda ln: (lambda a: np.subtract(ln.interpolate(a+.8).coords[0], ln.interpolate(max(a-.8, 0)).coords[0]))(ln.project(c)); v, w = h(g), h(mg[i]); sn = abs(v[0]*w[1]-v[1]*w[0])/max(np.hypot(*v)*np.hypot(*w), 1e-6)
+                if sn > .35: cut.append(c.buffer(min((min(minor[i]["w"], 6)/2+.9)/sn, 7)))
+        if cut: nc += len(cut); from shapely.ops import unary_union as _u; g = g.difference(_u(cut))
+        for q in getattr(g, "geoms", [g]):
+            if q.length > 2: out.append(dict(o, l=[[r2(a), r2(b)] for a, b in q.coords]))
+    print("guard rails: twice", n2, "joined", nj, "opened for drives", nc); return out
+O["rails"] = _tidy(O["rails"])
 for o in O["signs"] + O["lamps"]:
     if mine("core", *o["p"][:2]): continue      # in the village the signs were checked against photos; some stand on traffic islands
     d = edge(o["p"], .35, .6, 2.4)

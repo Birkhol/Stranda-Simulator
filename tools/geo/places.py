@@ -18,6 +18,16 @@ GRAVEL = [
 ]
 CLEAR = [[(-1500, -10), (-1437, 17), (-1392, -88), (-1459, -118)], [(-1662, -62), (-1560, -35), (-1577, -83), (-1606, -99), (-1622, -132), (-1650, -112)], [(-3750, -4050), (-3792, -4055), (-3776, -4122), (-3742, -4122)], [(2012, -2578), (2040, -2578), (2037, -2600), (2026, -2612), (2012, -2606)], ASPHALT[0], *ASPHALT[3:7], [(-1109, 696), (-1091, 621), (-1084, 623), (-1072, 572), (-1051, 576), (-1058, 597), (-990, 612), (-984, 660), (-1030, 690), (-1040, 712), (-1066, 706)], [*Point(-4930, 41).buffer(22).exterior.coords],
          [(-1196, -46), (-1184, -59), (-1199, -70), (-1216, -60)], [*Point(2005, -2619).buffer(8).exterior.coords], [(-1668, -210), (-1662, -165), (-1640, -165), (-1618, -190), (-1640, -230)]]      # what the surface model takes for trees there are cars, roofs and lamps
+# Strandahallen and the lower secondary school: u along the wall, d out from it
+_ha, _he = (-1551.9, -44.56), (-.5413, -.8408); _hall = lambda u, d: (_ha[0] + _he[0]*u + _he[1]*d, _ha[1] + _he[1]*u - _he[0]*d)
+_sa, _se = (-1589.6, -87.6), (-.5388, -.8425); _sch = lambda u, d: (_sa[0] + _se[0]*u + _se[1]*d, _sa[1] + _se[1]*u - _se[0]*d)
+_box = lambda f, u0, u1, d0, d1: [f(u0, d0), f(u1, d0), f(u1, d1), f(u0, d1)]
+ASPHALT += [_box(_hall, -1, 43.5, -1, 11.4), [(-1591, -76), (-1594, -74.5), (-1610, -73), (-1617, -86), (-1625.5, -103), (-1630, -118), (-1632, -131), (-1628, -140), (-1617, -134), (-1606, -112), (-1590, -88), (-1577, -84), (-1573, -77), (-1584, -74)],
+            [(-1184.4, -32.2), (-1179.2, -25.2), (-1182.7, -22.6), (-1187.9, -29.6)],      # bay beside the car wash
+            [(-1971.5, -29.5), (-1977.2, -31.9), (-1978.1, -30.6), (-1983.2, -27.4), (-1984.6, -25.2), (-1988.9, -21.9), (-1995, -27), (-2001.8, -22.4), (-1998, -16.5), (-1993.8, -12.4), (-1982.9, -21.4), (-1974.6, -26.8)]]      # drive at Tegane 10
+ASPHALT += [[_hall(-1, 11), _hall(20, 11), _hall(20, 14), _hall(8, 20), _hall(-1, 20)]]
+CLEAR += [_box(_hall, 44, 62, -8, 16), _box(_hall, -1, 46, 0, 14), _box(_sch, -4, 48, 0, 12), [(-1988, -46), (-1977, -32), (-1984, -24), (-1990, -20), (-2000, -34), (-1996, -42)]]
+import numpy as np
 def local(area, polys):
     c = CEN.get(area)
     return [Polygon([(x - c[0], n - c[1]) for x, n in p]).buffer(0) for p in polys] if c else []
@@ -26,9 +36,15 @@ def local(area, polys):
 _o, _d = (183.9, 91.5), (.893, .45)
 _q = lambda u, v: (_o[0] + _d[0]*u - _d[1]*v, _o[1] + _d[1]*u + _d[0]*v)
 LEVEL = [([_q(-8, -8.5), _q(.2, -8.5), _q(.2, 7), _q(-8, 7)], lambda x, n: 1.97 + .012*((x-_o[0])*_d[0] + (n-_o[1])*_d[1]), [_q(.2, -8.5), _q(.2, 7)])]      # the ferry quay in front of the ramp (estimated: level with the hinge)
+# Ground that drops straight down beside a wall. The 1 m grid cannot hold an edge, so the low side reaches under the slab that the model lays on top (src/world/schools.ts).
+SET = [(_box(_hall, 21, 46, 12.4, 15), lambda u, d: 120.9 + .05*(u-24), _ha, _he), (_box(_hall, 43.3, 47, -4, 14.2), lambda u, d: 122.35 - .11*np.maximum(d-6.5, 0), _ha, _he), (_box(_hall, 2, 43.3, -4, 10.5), lambda u, d: 118.7 + 0*u, _ha, _he), (_box(_hall, 21, 43.3, 10, 12.4), lambda u, d: 118.7 + 0*u, _ha, _he),
+       (_box(_sch, -2, 19, 2.6, 6), lambda u, d: 122.15 + .011*u, _sa, _se), (_box(_sch, -2, 3.4, -4, 2.6), lambda u, d: 122.15 + .011*u, _sa, _se), (_box(_sch, 3.4, 24, -4, 2.6), lambda u, d: 118.6 + 0*u, _sa, _se)]
 def level(area, Z):
     import numpy as np; from shapely import contains_xy, distance, points, linestrings
     c = CEN.get(area); H = Z.shape[0]//2
+    if area == "core":
+        for poly, f, o, e in SET:
+            x0, n0, x1, n1 = Polygon(poly).bounds; J, I = np.meshgrid(np.arange(int(x0+H)-1, int(x1+H)+2), np.arange(int(H-n1)-1, int(H-n0)+2)); X, Y = J + .5 - H, H - I - .5; m = contains_xy(Polygon(poly), X, Y); u = (X-o[0])*e[0] + (Y-o[1])*e[1]; d = (X-o[0])*e[1] - (Y-o[1])*e[0]; Z[I, J] = np.where(m, f(u, d), Z[I, J])
     for poly, f, sea in LEVEL if c else []:
         P = Polygon(poly); x0, n0, x1, n1 = P.bounds; J, I = np.meshgrid(np.arange(int(x0-c[0]+H)-1, int(x1-c[0]+H)+2), np.arange(int(H-n1+c[1])-1, int(H-n0+c[1])+2))
         if J.min() < 0 or I.min() < 0 or J.max() >= 2*H or I.max() >= 2*H: continue
